@@ -1,0 +1,103 @@
+import { createRouter, createWebHistory } from "vue-router";
+import UserView from "../views/UserView.vue";
+import TimelineView from "../views/TimelineView.vue";
+import PostView from "../views/PostView.vue";
+import NewPostView from "../views/NewPostView.vue";
+import UserListView from "../views/UserListView.vue";
+import ReplyView from "../views/ReplyView.vue"
+import { soapGetFollowers, soapGetFollowing } from "../interfaces/SoapWeb2Interface";
+const routes = [
+  {
+    path: "/",
+    name: "Home",
+    component: TimelineView,
+  },
+  {
+    path: "/timeline",
+    name: "Timeline",
+    component: TimelineView,
+  },
+  {
+    path: "/login",
+    name: "Login",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/LoginView.vue"
+      ),
+  },
+  {
+    path: "/signup",
+    name: "Signup",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/SignupView.vue"
+      ),
+  },
+  {
+    path: "/pfp",
+    name: "NewPfp",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/NewPFPView.vue"
+      ),
+  },
+  {
+    path: "/settings",
+    name: "Settings",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/SettingsView.vue"
+      ),
+  },
+  {
+    path: "/u/:uname",
+    name: "User",
+    component: UserView,
+  },
+  {
+    path: "/u/:list/followers",
+    component: UserListView,
+    props: {
+      listFetchMethod: soapGetFollowers,
+      listTitle: "Followers",
+    },
+  },
+  {
+    path: "/u/:list/following",
+    component: UserListView,
+    props: {
+      listFetchMethod: soapGetFollowing,
+      listTitle: "Following",
+    },
+  },
+  {
+    path: "/post/:postid",
+    name: "PostView",
+    component: PostView,
+  },
+  {
+    path: '/reply/:postid',
+    name: 'ReplyView',
+    component: ReplyView
+  },  
+  {
+    path: "/new-post",
+    name: "NewPostView",
+    component: NewPostView,
+  },
+  {
+    path: "/:catchAll(.*)",
+    name: "NotFound",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/PageNotFoundView.vue"
+      ),
+  },
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+});
+
+export default router;
