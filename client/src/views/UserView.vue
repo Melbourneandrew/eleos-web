@@ -316,7 +316,7 @@ async function loadMorePosts() {
 }
 .post-scroll {
   margin-top: 5px;
-  margin-bottom: 100px;
+  padding-bottom: 100px;
   overflow-y: scroll;
   overflow-x: hidden;
   display: flex;

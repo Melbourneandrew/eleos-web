@@ -9,24 +9,19 @@ import ReplyArrowIcon from "@/components/icons/ReplyArrowIcon.vue";
 import App from "@/App.vue";
 import router from "@/router/router.js";
 import store from "@/store/store.js";
-import vClickOutside from "click-outside-vue3"
-
 
 import { globalCookiesConfig } from "vue3-cookies";
 
 globalCookiesConfig({
   expireTimes: "30d",
-  path: "/",
-  domain: "",
   secure: true,
-  sameSite: "None",
+  sameSite: "Strict",
 });
 
 let app = createApp(App)
   .use(store)
   .use(router)
   .use(BootstrapVue3)
-  .use(vClickOutside)
   .component("CommentIcon", CommentIcon)
   .component("GemIcon", GemIcon)
   .component("ReplyArrowIcon", ReplyArrowIcon)

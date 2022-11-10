@@ -42,7 +42,6 @@
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { soapRegularLogin } from "@/interfaces/SoapWeb2Interface.js";
-import { useStore } from "vuex";
 import { useCookies } from "vue3-cookies";
 import LotusLogo from "../components/icons/LotusLogo.vue";
 import Loader from "../components/Loader.vue";
@@ -64,7 +63,7 @@ async function submitLogin() {
   if (loginResponse.status == 200) {
     loginResponse = await loginResponse.json();
 
-    cookies.set("clientHandle", loginResponse.handle);
+    cookies.set("clientHandle", loginResponse.handle, 60*60);
     router.push({ path: "/timeline" });
   }else{
     badCredentials.value = true;
