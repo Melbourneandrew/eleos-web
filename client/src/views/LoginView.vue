@@ -63,7 +63,7 @@ async function submitLogin() {
   if (loginResponse.status == 200) {
     loginResponse = await loginResponse.json();
 
-    cookies.set("clientHandle", loginResponse.handle, 60*60);
+    cookies.set("clientHandle", loginResponse.handle);
     router.push({ path: "/timeline" });
   }else{
     badCredentials.value = true;
