@@ -19,6 +19,7 @@ watch(showErrorMessage, () => {
   if (showErrorMessage.value.name == "JsonWebTokenError")
     router.push({ path: "/login" });
 });
+
 </script>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Fredoka&display=swap");

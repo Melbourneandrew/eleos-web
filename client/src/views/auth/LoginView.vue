@@ -20,19 +20,19 @@
       type="password"
     ></b-form-input>
     <p style="color: red" v-if="badCredentials">
-      Bad Username/Password. Make sure you are logging in using your handle (@name)
+      Bad Username/Password. Make sure you are logging in using
+      your handle (@name)
     </p>
     <div class="login-buttons">
-      <b-button @click="submitLogin" variant="outline-dark mt-4"
+      <b-button
+        @click="submitLogin"
+        variant="outline-dark mt-4"
+        size="lg"
         >Log In</b-button
       >
     </div>
     <div class="signup-link">
-      <a
-        href="/signup"
-        class="signup-link"
-        >Sign Up</a
-      >
+      <a href="/verify-number" class="signup-link">Sign Up</a>
     </div>
     <Loader v-if="showLoader"></Loader>
   </b-col>
@@ -43,8 +43,8 @@ import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { soapRegularLogin } from "@/interfaces/SoapWeb2Interface.js";
 import { useCookies } from "vue3-cookies";
-import LotusLogo from "../components/icons/LotusLogo.vue";
-import Loader from "../components/Loader.vue";
+import LotusLogo from "../../components/icons/LotusLogo.vue";
+import Loader from "../../components/Loader.vue";
 
 const { cookies } = useCookies();
 const router = useRouter();
@@ -65,7 +65,7 @@ async function submitLogin() {
 
     cookies.set("clientHandle", loginResponse.handle);
     router.push({ path: "/timeline" });
-  }else{
+  } else {
     badCredentials.value = true;
     showLoader.value = false;
   }

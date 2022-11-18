@@ -41,6 +41,7 @@
       <b-button
         @click="submitSignup"
         variant="outline-dark mt-4"
+        size="lg"
         >Sign Up</b-button
       >
     </div>
@@ -61,9 +62,9 @@ import {
   soapRegularSignup,
   soapRegularLogin,
 } from "@/interfaces/SoapWeb2Interface.js";
-import LotusLogo from "../components/icons/LotusLogo.vue";
+import LotusLogo from "../../components/icons/LotusLogo.vue";
 import { useCookies } from "vue3-cookies";
-import Loader from "../components/Loader.vue";
+import Loader from "../../components/Loader.vue";
 
 const router = useRouter();
 const { cookies } = useCookies();

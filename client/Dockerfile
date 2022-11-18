@@ -4,7 +4,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-ENV VITE_APP_URL=https://api.eleos.ai
+ENV VITE_APP_URL=https://stagingapi.eleos.ai
+# ENV VITE_APP_URL=https://api.eleos.ai
 RUN npm run build
 
 # production stage

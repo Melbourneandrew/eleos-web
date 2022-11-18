@@ -48,8 +48,8 @@ import { ref } from "vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
 import { soapNewPFP } from "@/interfaces/SoapWeb2Interface.js";
-import LotusLogo from "../components/icons/LotusLogo.vue";
-import Loader from "../components/Loader.vue";
+import LotusLogo from "../../components/icons/LotusLogo.vue";
+import Loader from "../../components/Loader.vue";
 
 const router = useRouter();
 const store = useStore();

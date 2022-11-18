@@ -8,6 +8,7 @@ var env_file_path = ".env";
 console.log(process.env.ENV == "DEV")
 if (process.env.ENV == "PROD") env_file_path = ".env.prod";
 else if (process.env.ENV == "DEV") env_file_path = ".env.dev";
+else if(process.env.ENV == "STAGE") env_file_path = ".env.stage"
 console.log(env_file_path)
 dotenv.config({
   path: __dirname + `/${env_file_path}`,
@@ -31,6 +32,7 @@ var corsOptions = {
     "http://localhost:5173",
     "https://eleos.ai",
     "https://web-client-wxxd2b4cca-uc.a.run.app",
+    "https://staging.eleos.ai"
   ],
   optionsSuccessStatus: 200, // some legacy browsers (IE11, various SmartTVs) choke on 204
   credentials: true,

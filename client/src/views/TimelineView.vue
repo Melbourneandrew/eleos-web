@@ -5,7 +5,7 @@
     </b-col>
     <div cols="3" class="signup-link">
       <a
-        href="/signup"
+        href="/verify-number"
         v-if="showSignupLink"
         style="color: black"
         >Sign Up!</a
@@ -18,7 +18,7 @@
         <Post
           :post="post"
           :displayPostActions="true"
-          :postBelongsToClient="post.poster.handle == clientHandle"
+          :postBelongsToClient="post.poster?.handle == clientHandle"
         ></Post>
       </b-row>
       <div class="divider"></div>

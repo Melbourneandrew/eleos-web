@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../../models/User.js");
 const bcrypt = require("bcrypt");
-const cookie = require("cookie");
 const TOKEN_HASH = process.env.JWT_SECRET_KEY;
 module.exports = function (router) {
   router.post("/request-token", async (req, res) => {
@@ -15,7 +14,7 @@ module.exports = function (router) {
         { handle: username },
         "_id name password handle"
       ).lean();
-      if(user == null) throw "That user does not exist"
+      if (user == null) throw "That user does not exist";
       console.log(user.password);
       const passwordVerified = await bcrypt.compare(
         password,

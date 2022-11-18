@@ -35,6 +35,7 @@ function routeToFeedView() {
 
 function routeToUserView() {
   const clientHandle = cookies.get("clientHandle");
+  console.log(clientHandle)
   if (clientHandle == null) router.push({ path: "/login" });
   else router.push({ path: `/u/${clientHandle}` });
 }

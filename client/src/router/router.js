@@ -22,7 +22,7 @@ const routes = [
     name: "Login",
     component: () =>
       import(
-        /* webpackPrefetch: true */ "@/views/LoginView.vue"
+        /* webpackPrefetch: true */ "@/views/auth/LoginView.vue"
       ),
   },
   {
@@ -30,7 +30,15 @@ const routes = [
     name: "Signup",
     component: () =>
       import(
-        /* webpackPrefetch: true */ "@/views/SignupView.vue"
+        /* webpackPrefetch: true */ "@/views/auth/SignupView.vue"
+      ),
+  },
+  {
+    path: "/verify-number",
+    name: "verify-number",
+    component: () =>
+      import(
+        /* webpackPrefetch: true */ "@/views/auth/VerifyPhoneView.vue"
       ),
   },
   {
@@ -38,7 +46,7 @@ const routes = [
     name: "NewPfp",
     component: () =>
       import(
-        /* webpackPrefetch: true */ "@/views/NewPFPView.vue"
+        /* webpackPrefetch: true */ "@/views/auth/NewPFPView.vue"
       ),
   },
   {

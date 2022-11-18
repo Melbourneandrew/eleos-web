@@ -4,13 +4,8 @@
       Write something positive! Only positive messages can be
       posted on this platform
     </p>
-    <p v-if="textIsPositive" class="positive-message">
-      Great work! Sentiment analysis has determined that this
-      message is positive!
-    </p>
-    <p v-if="textIsNegative" class="negative-message">
-      Try Again. Sentiment analysis has determined that this
-      message is negative.
+    <p v-if="sentimentAnalyzed" :class="[sentimentClass]">
+      {{ analysisMessage }}
     </p>
     <p v-if="showLoadingAnimation" class="analyzing-message">
       Analyzing sentiment...
@@ -36,9 +31,10 @@ const props = defineProps({
 
 const postText = computed(() => props.postText);
 const showInitialMessage = ref(true);
-const textIsPositive = ref(false);
-const textIsNegative = ref(false);
+const sentimentAnalyzed = ref(false);
+const sentimentClass = ref();
 const showLoadingAnimation = ref(false);
+const analysisMessage = ref("");
 
 var timer;
 watch(postText, () => {
@@ -50,15 +46,15 @@ watch(postText, () => {
 });
 
 async function analyze(text) {
-  textIsNegative.value = false;
-  textIsPositive.value = false;
-
   console.log("Analyzing: " + text);
   console.log(JSON.stringify({ text: text }));
+
+  sentimentAnalyzed.value = false;
   showInitialMessage.value = false;
   showLoadingAnimation.value = true;
+
   let sentimentResponse = await fetch(
-    "https://eleos-service-wxxd2b4cca-uc.a.run.app",
+    "https://eleos-service-dev-wxxd2b4cca-uc.a.run.app",
     {
       method: "POST",
       headers: {
@@ -68,17 +64,83 @@ async function analyze(text) {
     }
   );
   sentimentResponse = await sentimentResponse.json();
-  let sentiment = sentimentResponse.label;
-  showLoadingAnimation.value = false;
-  if (sentiment == "POSITIVE") {
-    textIsPositive.value = true;
-    emit("sentimentIsPositive");
-  } else if (sentiment == "NEGATIVE") {
-    emit("sentimentIsNegative");
-    textIsNegative.value = true;
+  console.log(sentimentResponse);
+
+  let moderationFlags =
+    sentimentResponse["OpenAI Moderation"].results[0]
+      .categories;
+  let moderationResult =
+    sentimentResponse["OpenAI Moderation"].results[0].flagged;
+  let sentimentResult = sentimentResponse["TweetEval"];
+
+  let max = 0;
+  let sentiment = null;
+  let sentimentKeys = Object.keys(sentimentResult);
+  for (let i = 0; i < sentimentKeys.length; i++) {
+    let key = sentimentKeys[i];
+    let result = sentimentResult[key];
+    if (max < result) {
+      max = result;
+      sentiment = key;
+    }
   }
 
+  console.log("Sentiment Results: ");
+  console.log(sentimentResult);
+  console.log("Moderation Flags: ");
+  console.log(moderationFlags);
+  console.log("Sentiment: ");
   console.log(sentiment);
+  showLoadingAnimation.value = false;
+
+  if (sentiment == "POSITIVE" && moderationResult == false) {
+    //Display message in green
+    sentimentClass.value = "POSITIVE";
+    //Set the message to be displayed in the component
+    analysisMessage.value =
+      "Great work! Sentiment analysis has determined that this message is positive!";
+    //display message
+    sentimentAnalyzed.value = true;
+    //allow new post view to send the post to api
+    emit("sentimentIsPositive");
+  } else if (
+    sentiment == "NEGATIVE" &&
+    moderationResult == false
+  ) {
+    //Display the post in red
+    sentimentClass.value = "NEGATIVE";
+    //Set the message to be displayed in the component
+    analysisMessage.value =
+      "Try Again. Sentiment analysis has determined that this message is negative.";
+    //display message
+    sentimentAnalyzed.value = true;
+    //allow new post view to send the post to api
+    emit("sentimentIsNegative");
+  } else if (
+    sentiment == "NEUTRAL" &&
+    moderationResult == false
+  ) {
+    sentimentClass.value = "NEUTRAL";
+    analysisMessage.value =
+      "Sentiment analysis has determined that your message is Neutral. You may post it, but we encourage a positive reframing!";
+    //display message
+    sentimentAnalyzed.value = true;
+    //allow new post view to send the post to api
+    emit("sentimentIsPositive");
+  } else if (moderationResult == true) {
+    console.log("Flagged by moderation");
+    sentimentClass.value = "NEGATIVE";
+    let message =
+      "Your message has been flagged as explicit/unacceptable for the following reasons: \n";
+    Object.keys(moderationFlags).forEach((key) => {
+      console.log(moderationFlags[key]);
+      if (moderationFlags[key] == true) message += `${key}, `;
+    });
+    console.log(message);
+    analysisMessage.value = message;
+    sentimentAnalyzed.value = true;
+    emit("sentimentIsNegative");
+  }
 }
 </script>
 <style scoped>
@@ -86,17 +148,22 @@ p {
   margin-bottom: 0px;
 }
 .sentiment-analysis {
-  height: 65px;
+  min-height: 73px;
+  height: fit-content;
 }
-.positive-message {
+
+.POSITIVE {
   color: green;
 }
-.negative-message {
+.NEUTRAL {
+  color: black;
+}
+.NEGATIVE {
   color: red;
 }
 .analyzing-message {
-    font-size: 16px;
-    font-weight: bold;
+  font-size: 16px;
+  font-weight: bold;
 }
 .smaller {
   height: 15px;
@@ -131,6 +198,7 @@ p {
   left: 56px;
   animation-delay: 0;
 }
+
 @keyframes lds-facebook {
   0% {
     top: 8px;

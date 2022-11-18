@@ -8,15 +8,23 @@
   <h1>Settings</h1>
   <div class="options">
     <a href="/pfp">Change Profile Picture</a>
-    <a href="/login" @click="logOut">Log out</a>
+    <a class="link" @click="logOut">Log out</a>
   </div>
 </template>
 
 <script setup>
 import LotusLogo from "../components/icons/LotusLogo.vue";
+import { useCookies } from "vue3-cookies";
+import { useRouter } from "vue-router";
+import { soapLogout } from "@/interfaces/SoapAuthInterface.js";
+const router = useRouter();
+const {cookies} = useCookies();
+async function logOut() {
+  console.log(cookies)
+  cookies.remove("clientHandle");
 
-function logOut() {
-  console.log("Not implemented");
+  await soapLogout();
+  router.push({ path: "/login" });
 }
 </script>
 
@@ -31,5 +39,8 @@ h1 {
 .options {
   display: flex;
   flex-direction: column;
+}
+.link{
+  text-decoration: underline;
 }
 </style>

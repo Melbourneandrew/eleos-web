@@ -1,13 +1,12 @@
-import store from "../../store/store.js"
-export default async function checkError(response){
-    if(response.status != 200){
-        let err = await response.json();
-        console.log(err.e)
-        console.log(err)
-        if(err.e == undefined)
-            store.state.errorMsg = err.error
-        else
-            store.state.errorMsg = err.e;
-        setTimeout(() => store.state.errorMsg=false, 5000)
-    }
+import store from "../../store/store.js";
+import showError from "./showError.js";
+export default async function checkError(response) {
+  if (response.status != 200) {
+    let err = await response.json();
+
+    if (err.e == undefined) showError(err.error);
+    else showError(err.e);
+
+    setTimeout(() => (store.state.errorMsg = false), 5000);
+  }
 }
