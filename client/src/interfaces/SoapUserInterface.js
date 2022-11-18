@@ -2,47 +2,8 @@ import axios from "axios";
 import checkError from "./utils/checkError";
 
 const url = `${import.meta.env.VITE_APP_URL}/user`;
-export async function signupUser(
-  displayName,
-  username,
-  password
-) {
-  let createUserResponse = await fetch(`${url}/signup/`, {
-    method: "POST",
-    credentials: 'include',
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      displayName: displayName,
-      username: username,
-      password: password,
-    }),
-  });
-  await checkError(createUserResponse);
-  return createUserResponse;
-}
-export async function clientLogin(username, password) {
-  let loginResponse = await fetch(
-    `${url}/request-token/`,
-    {
-      method: "POST",
-      credentials: 'include',
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
-    }
-  );
-  checkError(loginResponse);
-  return loginResponse;
-}
-export async function getUserProfile(
+
+export async function soapGetProfile(
   handle,
   batches,
 ) {
@@ -57,9 +18,11 @@ export async function getUserProfile(
       },
     }
   );
+  console.log(userProfileResponse)
+  await checkError(userProfileResponse)
   return userProfileResponse;
 }
-export async function newPFP(formData) {
+export async function soapNewPFP(formData) {
   const pfpResponse = await axios({
     method: "post",
     url: `${url}/new-pfp/`,
@@ -69,10 +32,9 @@ export async function newPFP(formData) {
       "Content-Type": "multipart/form-data",
     },
   });
-  await checkError(pfpResponse);
   return pfpResponse;
 }
-export async function followUser(userId, authToken) {
+export async function soapFollowUser(userId) {
   let followUserResponse = await fetch(
     `${url}/follow/${userId}`,
     {
@@ -84,9 +46,10 @@ export async function followUser(userId, authToken) {
       },
     }
   );
+  await checkError(followUserResponse)
   return followUserResponse;
 }
-export async function unfollowUser(userId, authToken) {
+export async function soapUnfollowUser(userId) {
   let unfollowUserResponse = await fetch(
     `${url}/unfollow/${userId}`,
     {
@@ -98,12 +61,13 @@ export async function unfollowUser(userId, authToken) {
       },
     }
   );
+  await checkError(unfollowUserResponse)
   return unfollowUserResponse;
 }
-export async function getFollowers(displayName) {
+export async function soapGetFollowers(displayName) {
   return await fetch(`${url}/followers/${displayName}`);
 }
-export async function getFollowing(displayName) {
+export async function soapGetFollowing(displayName) {
   return await fetch(`${url}/following/${displayName}`);
 }
 

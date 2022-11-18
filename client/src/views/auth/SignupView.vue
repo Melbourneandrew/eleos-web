@@ -57,11 +57,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { useStore } from "vuex";
-import {
-  soapRegularSignup,
-  soapRegularLogin,
-} from "@/interfaces/SoapWeb2Interface.js";
+import { soapSignup, soapLogin } from "@/interface/SoapAuthInterface.js";
 import LotusLogo from "../../components/icons/LotusLogo.vue";
 import { useCookies } from "vue3-cookies";
 import Loader from "../../components/Loader.vue";
@@ -82,7 +78,7 @@ async function submitSignup() {
   )
     return;
   showLoader.value = true;
-  let signupResponse = await soapRegularSignup(
+  let signupResponse = await soapSignup(
     displayNameInput.value,
     usernameInput.value,
     passwordInput.value
@@ -91,7 +87,7 @@ async function submitSignup() {
   if (signupResponse.status != 200)
     return (showLoader.value = false);
 
-  let loginResponse = await soapRegularLogin(
+  let loginResponse = await soapLogin(
     usernameInput.value,
     passwordInput.value
   );

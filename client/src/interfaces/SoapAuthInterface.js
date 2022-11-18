@@ -38,7 +38,25 @@ export async function soapSubmitVerificationCode(code, userId) {
   await checkError(verifyNumberResponse);
   return verifyNumberResponse;
 }
-
+export async function soapLogin(username, password) {
+  let loginResponse = await fetch(
+    `${url}/request-token/`,
+    {
+      method: "POST",
+      credentials: 'include',
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        username: username,
+        password: password,
+      }),
+    }
+  );
+  checkError(loginResponse);
+  return loginResponse;
+}
 export async function soapLogout() {
   console.log("logging out...");
   let logoutResponse = await fetch(`${url}/logout/`, {
@@ -47,4 +65,25 @@ export async function soapLogout() {
   });
   await checkError(logoutResponse);
   return logoutResponse;
+}
+export async function soapSignup(
+  displayName,
+  username,
+  password
+) {
+  let createUserResponse = await fetch(`${url}/signup/`, {
+    method: "POST",
+    credentials: 'include',
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      displayName: displayName,
+      username: username,
+      password: password,
+    }),
+  });
+  await checkError(createUserResponse);
+  return createUserResponse;
 }

@@ -41,7 +41,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { soapRegularLogin } from "@/interfaces/SoapWeb2Interface.js";
+import { soapLogin } from "@/interfaces/SoapAuthInterface.js";
 import { useCookies } from "vue3-cookies";
 import LotusLogo from "../../components/icons/LotusLogo.vue";
 import Loader from "../../components/Loader.vue";
@@ -54,7 +54,7 @@ async function submitLogin() {
   if (userNameError.value || passwordError.value) return;
   showLoader.value = true;
   //send token request
-  let loginResponse = await soapRegularLogin(
+  let loginResponse = await soapLogin(
     usernameInput.value,
     passwordInput.value
   );

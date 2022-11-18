@@ -5,7 +5,7 @@ import PostView from "../views/PostView.vue";
 import NewPostView from "../views/NewPostView.vue";
 import UserListView from "../views/UserListView.vue";
 import ReplyView from "../views/ReplyView.vue"
-import { soapGetFollowers, soapGetFollowing } from "../interfaces/SoapWeb2Interface";
+import { soapGetFollowers, soapGetFollowing } from "../interfaces/SoapUserInterface.js";
 const routes = [
   {
     path: "/",
@@ -46,7 +46,7 @@ const routes = [
     name: "NewPfp",
     component: () =>
       import(
-        /* webpackPrefetch: true */ "@/views/auth/NewPFPView.vue"
+        /* webpackPrefetch: true */ "@/views/NewPFPView.vue"
       ),
   },
   {

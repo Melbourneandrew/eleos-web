@@ -62,7 +62,7 @@
 
 <script setup>
 import { ref } from "vue";
-import { soapNewPost } from "@/interfaces/SoapWeb2Interface";
+import { soapNewPost } from "@/interfaces/SoapPostInterface";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
 import PostMediaIcon from "@/components/icons/PostMediaIcon.vue";

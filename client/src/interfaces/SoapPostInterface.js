@@ -30,7 +30,7 @@ export async function soapUnlikePost(postID) {
   checkError(unlikePostResponse);
   return unlikePostResponse;
 }
-export async function fetchOnePost(authToken, id) {
+export async function soapGetPost(id) {
   let fetchPostResponse = await fetch(`${url}/one/${id}`, {
     method: "GET",
     credentials: "include",
@@ -43,7 +43,7 @@ export async function fetchOnePost(authToken, id) {
   fetchPostResponse = await fetchPostResponse.json();
   return fetchPostResponse;
 }
-export async function replyPost(formData) {
+export async function soapReplyPost(formData) {
   const replyPostResponse = await axios({
     method: "post",
     url: `${url}/reply`,
@@ -55,7 +55,7 @@ export async function replyPost(formData) {
   });
   return replyPostResponse;
 }
-export async function sendNewPost(formData) {
+export async function soapNewPost(formData) {
   const newPostResponse = await axios({
     method: "post",
     url: `${url}/new`,
@@ -83,7 +83,7 @@ export async function soapDeletePost(postID){
   checkError(deletePostResponse);
   return deletePostResponse;
 }
-export async function fetchClientTimeline(batches) {
+export async function soapGetTimeline(batches=1) {
   const fetchTimelineResponse = await fetch(
     `${url}/timeline/${batches}`,
     {

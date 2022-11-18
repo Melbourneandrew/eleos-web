@@ -18,7 +18,9 @@
         <Post
           :post="post"
           :displayPostActions="true"
-          :postBelongsToClient="post.poster?.handle == clientHandle"
+          :postBelongsToClient="
+            post.poster?.handle == clientHandle
+          "
         ></Post>
       </b-row>
       <div class="divider"></div>
@@ -40,23 +42,20 @@
 <script setup>
 import { ref, computed } from "vue";
 import Post from "@/components/Post.vue";
-import { soapGetTimeline } from "@/interfaces/SoapWeb2Interface.js";
-import { useStore } from "vuex";
+import { soapGetTimeline } from "@/interfaces/SoapPostInterface.js";
 import { useRouter } from "vue-router";
 import LotusLogo from "../components/icons/LotusLogo.vue";
 import { useCookies } from "vue3-cookies";
 
-const store = useStore();
 const router = useRouter();
 const { cookies } = useCookies();
-const clientHandle = cookies.get("clientHandle")
+const clientHandle = cookies.get("clientHandle");
 
 const timelinePosts = ref([]);
 const timelineFetched = computed(() => {
   if (timelinePosts.value.length == 0) return false;
   else return true;
 });
-const isWalletUser = computed(() => store.state.isWalletUser);
 const showLoadingWheel = ref(false);
 const showSignupLink = computed(() => {
   if (cookies.get("clientHandle") == null) return true;
@@ -65,11 +64,7 @@ const showSignupLink = computed(() => {
 fetchTimeline();
 async function fetchTimeline() {
   console.log("fetching timeline");
-  const authToken = store.state.token;
-  let timeline = await soapGetTimeline(
-    authToken,
-    isWalletUser.value
-  );
+  let timeline = await soapGetTimeline();
   if (timeline.timeline == undefined) {
     console.log("Bad timeline");
     router.push({ path: "/login" });
@@ -84,13 +79,8 @@ async function fetchTimeline() {
 var loadIndex = 2;
 async function loadMorePosts() {
   const currentTimeline = timelinePosts.value;
-  const authToken = store.state.token;
   showLoadingWheel.value = true;
-  let timeline = await soapGetTimeline(
-    authToken,
-    isWalletUser.value,
-    loadIndex
-  );
+  let timeline = await soapGetTimeline(loadIndex);
   loadIndex++;
 
   timeline = currentTimeline.concat(...timeline.timeline);

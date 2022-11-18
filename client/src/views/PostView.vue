@@ -37,34 +37,28 @@
 </template>
 
 <script setup>
-import { defineProps, ref, computed, watch } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useRoute } from "vue-router";
-import { useStore } from "vuex";
-import { soapGetPost } from "@/interfaces/SoapWeb2Interface.js";
+import { soapGetPost } from "@/interfaces/SoapPostInterface.js";
 import Post from "@/components/Post.vue";
 import BackArrowIcon from "@/components/icons/BackArrowIcon.vue";
 import LotusLogo from "../components/icons/LotusLogo.vue";
 
 const router = useRouter();
 const route = useRoute();
-const store = useStore();
 const postID = computed(() => route.params.postid);
 const post = ref({});
 const comments = ref([]);
-const replies = ref([]);
 const postFetched = ref(false);
 
 watch(postID, (curr, then) => {
   router.go();
 });
+
 fetchPost(postID);
 async function fetchPost(id) {
-  const postResponse = await soapGetPost(
-    id.value,
-    store.state.token,
-    store.state.isWalletUser
-  );
+  const postResponse = await soapGetPost(id.value);
   post.value = postResponse.post;
   comments.value = postResponse.comments;
   console.log(post.value);
@@ -144,12 +138,12 @@ img.horizontal {
   margin-bottom: 15px;
   margin-top: 10px;
 }
-.comment-text{
+.comment-text {
   padding-left: 8px;
   padding-top: 8px;
   text-align: left;
 }
-.comment-username{
+.comment-username {
   font-weight: bold;
 }
 </style>

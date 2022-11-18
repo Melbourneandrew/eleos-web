@@ -69,7 +69,7 @@
       ></IdentityIcon>
     </b-col>
   </b-row>
-  <p style="color: gray" v-if="userHasNoPosts">No Posts Yet!</p>
+  <p style="color: gray; margin-top: 15px;" v-if="userHasNoPosts">No Posts Yet!</p>
   <!-- SCROLLING POST LIST !-->
   <b-col v-if="postsFetched" class="post-scroll">
     <div v-for="(post, index) in posts" :key="index">
@@ -107,7 +107,7 @@ import {
   soapFollowUser,
   soapUnfollowUser,
   soapGetProfile,
-} from "@/interfaces/SoapWeb2Interface.js";
+} from "@/interfaces/SoapUserInterface.js";
 import { default as formatFollowNumbers } from "../interfaces/utils/formatPostMetrics";
 const router = useRouter();
 const route = useRoute();

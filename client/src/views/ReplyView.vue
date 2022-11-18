@@ -59,7 +59,7 @@ import { useStore } from "vuex";
 import {
   soapGetPost,
   soapReplyPost,
-} from "@/interfaces/SoapWeb2Interface.js";
+} from "@/interfaces/SoapPostInterface.js";
 import Post from "@/components/Post.vue";
 import BackArrowIcon from "@/components/icons/BackArrowIcon.vue";
 import ReplyArrowIcon from "@/components/icons/ReplyArrowIcon.vue";
