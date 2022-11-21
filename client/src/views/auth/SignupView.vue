@@ -57,7 +57,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { soapSignup, soapLogin } from "@/interface/SoapAuthInterface.js";
+import { soapSignup, soapLogin } from "@/interfaces/SoapAuthInterface.js";
 import LotusLogo from "../../components/icons/LotusLogo.vue";
 import { useCookies } from "vue3-cookies";
 import Loader from "../../components/Loader.vue";

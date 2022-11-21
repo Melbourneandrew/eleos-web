@@ -1,80 +1,84 @@
 <template>
-  <div>
-    <b-card class="post-card">
-      <b-row>
-        <b-col cols="2" class="pfp" @click="routeToUserView">
-          <div class="image-cropper">
-            <img
-              :src="post.poster.pfp"
-              class="horizontal center"
-            />
-          </div>
-        </b-col>
-        <b-col class="post-content" @click="routeToPostView">
-          <b-card-title
-            class="post-username"
-            :class="{ premium: props.post.isPremium }"
-            >{{ props.post.poster.name.replaceAll("-", " ") }} <span class="post-time"> • {{timeSincePost}}</span> 
-          </b-card-title>
-          <div class="post-handle">@{{props.post.poster.handle}}</div>
-          <b-card-text>
-            {{ post.content }}
-          </b-card-text>
-        </b-col>
-        <b-col
-          cols="1"
-          v-if="displayPostActions"
-          class="post-actions"
+  <div class="post">
+    <div class="post-body" @click="routeToPostView">
+      <!-- PROFILE PICTURE -->
+      <div class="pfp" @click.stop="routeToUserView">
+        <div class="image-cropper">
+          <img
+            :src="post.poster.pfp"
+            class="horizontal center"
+          />
+        </div>
+      </div>
+      <!-- USER HEADER AND POST TEXT -->
+      <div class="post-content">
+        <p
+          @click.stop="routeToUserView"
+          class="post-username"
+          :class="{ premium: props.post.isPremium }"
         >
-          <div class="post-likes">
-            <GemIcon
-              @click="likePost"
-              class="like-icon"
-              :active="likeButtonActive"
-              :size="20"
-            ></GemIcon>
-            <p class="post-metric">
-              {{ formatPostMetrics(likesCount) }}
-            </p>
-          </div>
-          <div class="post-comments">
-            <CommentIcon
-              @click="replyToPost"
-              class="comment-icon"
-              :size="20"
-            ></CommentIcon>
-            <p class="post-metric">
-              {{ formatPostMetrics(post.commentCount) }}
-            </p>
-          </div>
-          <div class="post-options">
-            <ThreeDotsIcon
-              @click="showOptionsMenu = true"
-              :size="22"
-              class="options-icon"
-            >
-            </ThreeDotsIcon>
-            <PostOptionsMenu
-              v-if="showOptionsMenu"
-              @close="showOptionsMenu = false"
-              :postBelongsToClient="props.postBelongsToClient"
-              :post="props.post"
-            />
-          </div>
-        </b-col>
-      </b-row>
+          {{ props.post.poster.name.replaceAll("-", " ") }}
+          <span class="post-time"> • {{ timeSincePost }}</span>
+        </p>
+        <div class="post-handle" @click.stop="routeToUserView">
+          @{{ props.post.poster.handle }}
+        </div>
+        <p class="post-text" v-html="formatPostText"></p>
+      </div>
+      <!-- POST ACTIONS -->
+      <div
+        cols="1"
+        v-if="displayPostActions"
+        class="post-actions"
+      >
+        <div class="post-likes">
+          <GemIcon
+            @click.stop="likePost"
+            class="like-icon"
+            :active="likeButtonActive"
+            :size="20"
+          ></GemIcon>
+          <p class="post-metric">
+            {{ formatPostMetrics(likesCount) }}
+          </p>
+        </div>
+        <div class="post-comments">
+          <CommentIcon
+            @click.stop="replyToPost"
+            class="comment-icon"
+            :size="20"
+          ></CommentIcon>
+          <p class="post-metric">
+            {{ formatPostMetrics(post.commentCount) }}
+          </p>
+        </div>
+        <div class="post-options">
+          <ThreeDotsIcon
+            @click.stop="showOptionsMenu = true"
+            :size="22"
+            class="options-icon"
+          >
+          </ThreeDotsIcon>
+          <PostOptionsMenu
+            v-if="showOptionsMenu"
+            @close="showOptionsMenu = false"
+            :postBelongsToClient="props.postBelongsToClient"
+            :post="props.post"
+          />
+        </div>
+      </div>
+    </div>
 
-      <!-- <b-button pill><b-icon icon="heart"></b-icon></b-button> -->
-      <PostImages
-        v-if="props.post.images?.length != 0"
-        :links="props.post.images"
-      ></PostImages>
-    </b-card>
+    <!-- POST IMAGES -->
+    <PostImages
+      v-if="props.post.images?.length != 0"
+      :links="props.post.images"
+    ></PostImages>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import {
   soapLikePost,
@@ -83,7 +87,7 @@ import {
 import ThreeDotsIcon from "./icons/ThreeDotsIcon.vue";
 import formatPostMetrics from "../interfaces/utils/formatPostMetrics.js";
 import PostOptionsMenu from "./PostOptionsMenu.vue";
-import timeBetweenDates from "@/interfaces/utils/timeBetweenDates.js"
+import timeBetweenDates from "@/interfaces/utils/timeBetweenDates.js";
 const router = useRouter();
 const props = defineProps({
   post: Object,
@@ -97,7 +101,10 @@ const props = defineProps({
 const likeButtonActive = ref(props.post.clientLiked);
 const likesCount = ref(props.post.likeCount);
 const showOptionsMenu = ref(false);
-const timeSincePost = timeBetweenDates(new Date(props.post.createdAt), new Date());
+const timeSincePost = timeBetweenDates(
+  new Date(props.post.createdAt),
+  new Date()
+);
 function routeToUserView() {
   router.push({ path: `/u/${props.post.poster.handle}` });
 }
@@ -141,29 +148,56 @@ async function unlikePost() {
 function replyToPost() {
   router.push({ path: `/reply/${props.post._id}` });
 }
+const formatPostText = computed(() => {
+  let postText = props.post.content;
+  //@'s
+  const handlePattern = /(@[a-zA-Z]+)/;
+  postText = postText.replace(
+    handlePattern,
+    `<a @click.stop style="text-decoration: none; color: #e5a400" href="/u/$1">$1</a>`
+  );
+  //LINKS
+  const linkPattern =
+    /(\b(https?|ftp):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/gim;
+
+  postText = postText.replace(
+    linkPattern,
+    `<a @click.stop href="/leaving-eleos?link=$1" target="_blank">Link</a>`
+  );
+
+  return postText;
+});
 </script>
 
 <style scoped>
-.repost-label {
-  margin-left: 25px;
-  margin-bottom: 4px;
-  margin-top: -10px;
-  font-weight: bold;
-  color: gray;
-  font-size: 14px;
+.post {
+  margin: auto;
+  border: none;
+  padding-block: 16px;
+  width: 100%;
 }
-.premium {
-  color: teal;
+.post-body {
+  display: flex;
+  padding-left: 10px;
+  width: 100%;
 }
 .pfp {
   padding: 0;
   width: fit-content;
-  margin-left: 5px;
 }
 .post-content {
   padding: 0;
-  padding-left: 10px;
+  padding-left: 8px;
   cursor: pointer;
+  text-align: left;
+  flex-grow: 1;
+}
+.post-text {
+  overflow-wrap: anywhere;
+}
+a.handle-link {
+  text-decoration: underline;
+  color: #e5a400;
 }
 .post-actions {
   width: fit-content;
@@ -203,28 +237,6 @@ function replyToPost() {
   justify-content: center;
   margin-top: 10px;
 }
-
-.card-text {
-  margin: 0;
-}
-.logo {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  margin: auto;
-}
-
-.logo.unsecured {
-  opacity: 0.3;
-}
-.logo.secured {
-  opacity: 1;
-}
-.post-card {
-  width: 80%;
-  margin: auto;
-  border: none;
-}
 .isRepost {
   padding-top: 0;
 }
@@ -237,11 +249,11 @@ function replyToPost() {
   font-weight: bold;
   margin-bottom: 0px;
 }
-.post-handle{
+.post-handle {
   color: rgb(133, 133, 133);
   margin-top: -8px;
 }
-.post-time{
+.post-time {
   color: rgb(133, 133, 133);
   font-size: 15px;
   align-self: center;

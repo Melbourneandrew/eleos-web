@@ -117,7 +117,7 @@ if (route.params.uname == undefined)
     name: "NotFound",
     params: { catchAll: "idk" },
   });
-const userNameRouteParam = computed(() => route.params.uname);
+const userNameRouteParam = computed(() => route.params.uname.replace("@",""));
 //this will refresh the user view whenever the :uname param changes
 //from the router. This happens when the client is viewing a user view
 //and then navigates to their own user view page

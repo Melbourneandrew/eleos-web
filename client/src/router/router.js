@@ -4,8 +4,11 @@ import TimelineView from "../views/TimelineView.vue";
 import PostView from "../views/PostView.vue";
 import NewPostView from "../views/NewPostView.vue";
 import UserListView from "../views/UserListView.vue";
-import ReplyView from "../views/ReplyView.vue"
-import { soapGetFollowers, soapGetFollowing } from "../interfaces/SoapUserInterface.js";
+import ReplyView from "../views/ReplyView.vue";
+import {
+  soapGetFollowers,
+  soapGetFollowing,
+} from "../interfaces/SoapUserInterface.js";
 const routes = [
   {
     path: "/",
@@ -84,14 +87,19 @@ const routes = [
     component: PostView,
   },
   {
-    path: '/reply/:postid',
-    name: 'ReplyView',
-    component: ReplyView
-  },  
+    path: "/reply/:postid",
+    name: "ReplyView",
+    component: ReplyView,
+  },
   {
     path: "/new-post",
     name: "NewPostView",
     component: NewPostView,
+  },
+  {
+    path: "/leaving-eleos",
+    name: "LeavingEleos",
+    component: () => import("@/views/LeavingView.vue"),
   },
   {
     path: "/:catchAll(.*)",

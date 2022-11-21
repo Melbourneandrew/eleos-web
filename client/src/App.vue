@@ -3,7 +3,11 @@
     <router-view />
   </div>
   <NavBar></NavBar>
-  <b-alert class="errorMsg" v-show="showErrorMessage" show variant="danger"
+  <b-alert
+    class="errorMsg"
+    v-show="showErrorMessage"
+    show
+    variant="danger"
     >{{ showErrorMessage }}
   </b-alert>
 </template>
@@ -19,7 +23,6 @@ watch(showErrorMessage, () => {
   if (showErrorMessage.value.name == "JsonWebTokenError")
     router.push({ path: "/login" });
 });
-
 </script>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Fredoka&display=swap");
@@ -34,8 +37,11 @@ watch(showErrorMessage, () => {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   color: #2c3e50;
   padding-top: 20px;
+  width: 100vw;
+  margin: auto;
 }
 
 #nav {
@@ -52,10 +58,8 @@ watch(showErrorMessage, () => {
 }
 
 .r-view {
-  position: relative;
-  /* overflow-y: scroll; */
-  height: 85%;
   width: 100%;
+  margin: auto;
 }
 
 .soap-header {
@@ -107,10 +111,8 @@ watch(showErrorMessage, () => {
   height: 32px;
 }
 @media screen and (min-width: 860px) {
-  #app {
+  .r-view {
     max-width: 860px;
-    margin-left: auto;
-    margin-right: auto;
   }
 }
 

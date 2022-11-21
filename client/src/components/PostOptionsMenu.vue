@@ -1,7 +1,7 @@
 <template>
   <div
     class="options-menu-background"
-    @click="emit('close')"
+    @click.stop="emit('close')"
   ></div>
   <div class="options-menu">
     <Loader v-if="showLoader" />
@@ -12,7 +12,7 @@
       v-if="
         props.postBelongsToClient && !showLoader && !showConfirm
       "
-      @click="deletePost"
+      @click.stop="deletePost"
     >
       <TrashIcon
         class="option-icon"
@@ -22,7 +22,7 @@
     </div>
     <div
       class="option"
-      @click="sharePost"
+      @click.stop="sharePost"
       v-if="!showLoader && !showConfirm"
     >
       <ShareIcon class="option-icon" :size="18" />
@@ -32,7 +32,7 @@
     </div>
     <div
       class="option"
-      @click="reportPost"
+      @click.stop="reportPost"
       v-if="!showLoader && !showConfirm"
     >
       <FlagIcon class="option-icon" :size="18" />
@@ -103,9 +103,6 @@ async function reportPost() {
 }
 </script>
 <style scoped>
-.label{
-    margin-left: 3px;
-}
 .options-menu-background {
   position: fixed;
   z-index: 101;
@@ -120,27 +117,30 @@ async function reportPost() {
   flex-direction: column;
   background-color: white;
   padding-block: 3px;
-  padding-inline: 3px;
+  padding-inline: 7px;
   border-width: 1px;
   border-style: solid;
   border-color: black;
   border-radius: 15px;
   position: absolute;
-  right: 55px;
+  right: 45px;
   min-width: 102px;
   min-height: 76px;
   justify-content: center;
   align-items: center;
 }
 .option-icon {
-  margin-right: 7px;
+  margin-right: 8px;
 }
 .option {
   padding-block: 5px;
-  padding-inline: 8px;
+  padding-inline: 5px;
+  align-items: center;
   align-self: flex-start;
   width: 100%;
   cursor: pointer;
+  display: flex;
+  text-align: left;
 }
 .option:hover {
   background-color: rgba(128, 128, 128, 0.46);

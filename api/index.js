@@ -5,11 +5,9 @@ var cors = require("cors");
 
 const dotenv = require("dotenv");
 var env_file_path = ".env";
-console.log(process.env.ENV == "DEV")
 if (process.env.ENV == "PROD") env_file_path = ".env.prod";
 else if (process.env.ENV == "DEV") env_file_path = ".env.dev";
 else if(process.env.ENV == "STAGE") env_file_path = ".env.stage"
-console.log(env_file_path)
 dotenv.config({
   path: __dirname + `/${env_file_path}`,
 });

@@ -35,7 +35,7 @@ async function getUserProfile(req, res) {
       { likers: ObjectId(clientID) },
       "_id"
     ).lean();
-    console.log(clientLikedPostIDs);
+    // console.log(clientLikedPostIDs);
 
     //mark posts that the client has liked
     for (let i = 0; i < posts.length; i++) {

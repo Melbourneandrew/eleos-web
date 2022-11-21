@@ -97,6 +97,7 @@ async function loadMorePosts() {
 .post-scroll {
   overflow-y: scroll;
   overflow-x: hidden;
+  width: 100%;
 }
 
 .divider {

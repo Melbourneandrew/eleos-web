@@ -23,7 +23,7 @@ const props = defineProps({
   }
 });
 const inactiveColor = "#2c3e50"
-const activeColor = "#64b7b3"
+const activeColor = "#e5a400"
 </script>
 
 <style></style>

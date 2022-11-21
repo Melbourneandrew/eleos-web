@@ -5,7 +5,7 @@ const url = `${import.meta.env.VITE_APP_URL}/user`;
 
 export async function soapGetProfile(
   handle,
-  batches,
+  batches=1,
 ) {
   let userProfileResponse = await fetch(
     `${url}/profile/${handle}/${batches}`,

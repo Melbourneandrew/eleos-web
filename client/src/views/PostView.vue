@@ -83,8 +83,6 @@ async function fetchPost(id) {
 }
 .post-scroll {
   margin-top: 20px;
-  overflow-y: scroll;
-  overflow-x: hidden;
   display: flex;
   flex-direction: column-reverse;
 }
