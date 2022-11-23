@@ -151,7 +151,7 @@ function replyToPost() {
 const formatPostText = computed(() => {
   let postText = props.post.content;
   //@'s
-  const handlePattern = /(@[a-zA-Z]+)/;
+  const handlePattern = /(@[^\s]+)/;
   postText = postText.replace(
     handlePattern,
     `<a @click.stop style="text-decoration: none; color: #e5a400" href="/u/$1">$1</a>`
@@ -175,6 +175,8 @@ const formatPostText = computed(() => {
   border: none;
   padding-block: 16px;
   width: 100%;
+  /* Needed so post options menu position: absolute will work */
+  position: relative;
 }
 .post-body {
   display: flex;

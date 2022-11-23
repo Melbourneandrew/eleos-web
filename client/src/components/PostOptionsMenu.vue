@@ -26,7 +26,7 @@
       v-if="!showLoader && !showConfirm"
     >
       <ShareIcon class="option-icon" :size="18" />
-      
+
       <span class="label" v-if="!showLinkCopied">Share</span>
       <span class="label" v-else>Link Copied!</span>
     </div>
@@ -123,7 +123,7 @@ async function reportPost() {
   border-color: black;
   border-radius: 15px;
   position: absolute;
-  right: 45px;
+  right: 60px;
   min-width: 102px;
   min-height: 76px;
   justify-content: center;

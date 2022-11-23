@@ -128,7 +128,8 @@ watch(usernameInput, (now, then) => {
     uname.includes("\\") ||
     uname.includes(" ") ||
     uname.includes("`") ||
-    uname.includes("@")
+    uname.includes("@") ||
+    uname.includes("*")
   )
     userNameError.value = true;
   else userNameError.value = false;
