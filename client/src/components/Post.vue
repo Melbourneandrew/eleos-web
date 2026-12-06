@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+import { postParts } from "../social-api/postText";
 import { ref, computed } from "vue";
 import { useRouter } from "vue-router";
 import {
@@ -148,7 +149,7 @@ async function unlikePost() {
 function replyToPost() {
   router.push({ path: `/reply/${props.post._id}` });
 }
-const parts=computed(()=>String(props.post.content||"").split(/(https?:\/\/[^\s<>]+|@[A-Za-z0-9_]+)/g).filter(Boolean).map(text=>({text,external:/^https?:\/\//.test(text),handle:/^@[A-Za-z0-9_]+$/.test(text)})));
+const parts = computed(() => postParts(props.post.content || ""));
 const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 </script>
 

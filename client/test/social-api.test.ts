@@ -105,3 +105,14 @@ test('account requests carry same-site cookies and error reporting leaves the bo
     return Response.json({ m: 'fixture error' }, { status: 401 });
   }
 });
+
+import { postParts, externalUrl } from '../src/social-api/postText';
+test('mentions and links preserve their source text and external URLs require HTTP(S)', () => {
+  const parts = postParts('Hello @friend visit https://example.com/page.');
+  assert.equal(parts.map((p) => p.text).join(''), 'Hello @friend visit https://example.com/page.');
+  assert(parts.some((p) => p.handle && p.text === '@friend'));
+  assert(parts.some((p) => p.external));
+  assert.equal(externalUrl('https://example.com'), 'https://example.com/');
+  for (const invalid of ['data:,example', '/relative', null, ['https://example.com']])
+    assert.equal(externalUrl(invalid), null);
+});

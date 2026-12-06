@@ -29,8 +29,8 @@ import BackArrowIcon from "../components/icons/BackArrowIcon.vue"
 const route = useRoute();
 const router = useRouter();
 
-console.log(route.query)
-const link = computed(()=>{try{const u=new URL(route.query.link);return ["http:","https:"].includes(u.protocol)?u.href:null}catch{return null}})
+import { externalUrl } from "../social-api/postText";
+const link = computed(() => externalUrl(route.query.link));
 </script>
 <style scoped>
 .leaving{
