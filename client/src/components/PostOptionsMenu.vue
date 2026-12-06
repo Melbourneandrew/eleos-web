@@ -72,7 +72,7 @@ async function deletePost() {
   router.go();
 }
 async function sharePost() {
-  const postURL = `https://eleos.ai/post/${props.post._id}`;
+  const postURL = `${window.location.origin}/post/${props.post._id}`;
   if (navigator.share == null) {
     console.log("navigator.share not available");
     navigator.clipboard.writeText(postURL);

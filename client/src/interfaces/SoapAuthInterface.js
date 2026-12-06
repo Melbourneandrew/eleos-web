@@ -60,7 +60,7 @@ export async function soapLogin(username, password) {
 export async function soapLogout() {
   console.log("logging out...");
   let logoutResponse = await fetch(`${url}/logout/`, {
-    method: "GET",
+    method: "POST",
     credentials: "include",
   });
   await checkError(logoutResponse);

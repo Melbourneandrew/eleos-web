@@ -16,3 +16,8 @@ jobs:
         working-directory: client
       - run: node --test edge/worker.test.mjs
       - run: python3 scripts/test-archive.py
+      - run: npm ci --ignore-scripts
+        working-directory: app
+      - run: node --test app/worker.test.mjs
+      - run: npx --no-install vite build --mode social
+        working-directory: client
