@@ -8,7 +8,8 @@
     "build": "vite build --mode production",
     "preview": "vite preview",
     "deploy-production": "gcloud run deploy web-client --source .",
-    "deploy-staging": "gcloud run deploy staging-web-client --source ."
+    "deploy-staging": "gcloud run deploy staging-web-client --source .",
+    "build:social": "NODE_ENV=production vite build --mode social"
   },
   "dependencies": {
     "axios": "^1.1.3",

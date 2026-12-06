@@ -8,10 +8,12 @@ Keep original Atlas BSON/Extended JSON backups outside the repo. To prepare a se
 
 ## Restored social application
 
-The full Cloudflare application builds with `npm ci --ignore-scripts && npx vite build --mode social` in client/ and `npm ci --ignore-scripts` in app/. Its SQL schema is in migrations-social/. The public site uses a private service binding from the Eleos hostname. Anonymous direct access to the backing Worker is rejected. The authenticated staging Worker, D1, R2 and test accounts are isolated from production.
+The full Cloudflare application builds with `npm ci --ignore-scripts && npm run build:social` in client/ and `npm ci --ignore-scripts` in app/. Its SQL schema is in migrations-social/. The public site uses a private service binding from the Eleos hostname. Anonymous direct access to the backing Worker is rejected. The authenticated staging Worker, D1, R2 and test accounts are isolated from production.
 
 Private migration tooling accepts a verified canonical Atlas export and a source URL-to-SHA map from the private media backup. scripts/import-social.py keeps complete original documents and constructs the operational users, posts, comments, follows, likes and notifications tables. It refuses to overwrite its output. Original documents, unsupported references, comments without a surviving parent, old verification codes, phone numbers and password hashes are never published through public endpoints. Public read APIs expose only the fields needed by the original Vue views. Sign-in uses the original bcrypt hashes and a fresh host-only HttpOnly session cookie. New registration remains paused until Twilio SMS verification can be reconnected. Do not re-enable old verification codes.
 
 Production originally exposed direct post/profile reads and a public feed. The original media URLs were backed up and mapped to the private R2 bucket. The Worker checks a visible profile or post still references an image before serving it. Avoid exposing R2 publicly.
 
 Build and test the merge SHA before deploying the social Worker; keep the production service secret and gateway secret synchronized. Retain the original Atlas backup and new D1 state in private storage. To roll back application code use the previous Worker version. Before any data rollback, fence writes and export current D1 and new media so posts and account updates are not lost.
+
+The production build sets NODE_ENV explicitly. With this older Vite release, a custom mode alone can produce development bundles that include checkout paths.
