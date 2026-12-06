@@ -12,6 +12,8 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts
         working-directory: client
+      - run: npm run check:adapters
+        working-directory: client
       - run: npx --no-install vite build --mode archive
         working-directory: client
       - run: node --test edge/worker.test.mjs
