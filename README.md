@@ -17,3 +17,9 @@ Production originally exposed direct post/profile reads and a public feed. The o
 Build and test the merge SHA before deploying the social Worker; keep the production service secret and gateway secret synchronized. Retain the original Atlas backup and new D1 state in private storage. To roll back application code use the previous Worker version. Before any data rollback, fence writes and export current D1 and new media so posts and account updates are not lost.
 
 The production build sets NODE_ENV explicitly. With this older Vite release, a custom mode alone can produce development bundles that include checkout paths.
+
+### Production social Worker development
+
+The production Worker entry point is `app/runtime/index.ts`. It authenticates the gateway, supplies the request's Cloudflare bindings to Effect, and dispatches typed session, read and write workflows. Separate modules handle D1 queries, the session cookie, moderation and R2 media. The `edge/` directory remains the separate staging-only archive.
+
+Run `npm ci` and `npm run check:runtime` in `app/` for strict TypeScript, ESLint, Prettier and fixture-backed API tests. In `client/`, run `npm ci --ignore-scripts` and `npm run build:social`. Worker-only deployments do not require a data import or schema change. The installed Effect version is pinned; see [Effect](https://effect.website/) for its runtime and schema APIs.
