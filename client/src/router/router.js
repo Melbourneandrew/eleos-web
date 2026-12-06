@@ -10,6 +10,7 @@ import {
   soapGetFollowing,
 } from "../interfaces/SoapUserInterface.js";
 const routes = [
+ {path:"/notifications",component:()=>import("@/views/NotificationsView.vue")},
   {
     path: "/",
     name: "Home",
@@ -113,7 +114,7 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes: import.meta.env.VITE_ARCHIVE === "true" ? routes.filter(r=>["/","/timeline","/post/:postid","/u/:uname","/:catchAll(.*)"].includes(r.path)) : routes,
+  routes: import.meta.env.VITE_ARCHIVE === "true" ? routes.filter(r=>["/","/timeline","/post/:postid","/u/:uname","/:catchAll(.*)"].includes(r.path)) : routes.map(r=>["/verify-number","/signup"].includes(r.path)?{...r,component:()=>import("@/views/RegistrationStatus.vue")}:r),
 });
 
 export default router;

@@ -1,0 +1,56 @@
+{
+  "name": "eleos-social-app-staging",
+  "main": "app/worker.mjs",
+  "compatibility_date": "2026-11-17",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [],
+  "assets": {
+    "directory": "client/dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "eleos-social-app-staging",
+      "database_id": "2588c35a-86ff-48dd-b5fa-bcce035c1673",
+      "migrations_dir": "migrations-social"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "eleos-social-media-staging"
+    }
+  ],
+  "services": [
+    {
+      "binding": "PLAYGROUND",
+      "service": "eleos-playground-staging"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LOGIN_RATE",
+      "namespace_id": "340870",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    },
+    {
+      "name": "WRITE_RATE",
+      "namespace_id": "340871",
+      "simple": {
+        "limit": 24,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "staging",
+    "TIMELINE_MODE": "public"
+  }
+}

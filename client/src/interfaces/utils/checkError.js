@@ -1,12 +1,6 @@
 import store from "../../store/store.js";
-import showError from "./showError.js";
 export default async function checkError(response) {
-  if (response.status != 200) {
-    let err = await response.json();
-
-    if (err.e == undefined) showError(err.error);
-    else showError(err.e);
-
-    setTimeout(() => (store.state.errorMsg = false), 5000);
-  }
+ if(response.ok || response.status>=200&&response.status<300)return;
+ try{const data=await response.clone().json();store.state.errorMsg=data.m||data.error||"Request failed"}catch{store.state.errorMsg="Request failed"}
+ setTimeout(()=>store.state.errorMsg=false,5000);
 }

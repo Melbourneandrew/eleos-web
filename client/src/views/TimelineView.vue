@@ -5,7 +5,7 @@
     </b-col>
     <div cols="3" class="signup-link">
       <a
-        href="/verify-number"
+        href="/login"
         v-if="showSignupLink && !archiveMode"
         style="color: black"
         >Sign Up!</a
@@ -26,9 +26,10 @@
       <div class="divider"></div>
     </div>
   </b-col>
+  <p v-if="loaded && timelinePosts.length===0">No posts yet.</p>
   <b-button
     @click="loadMorePosts"
-    v-if="timelineFetched && !showLoadingWheel"
+    v-if="timelinePosts.length >= 35 && !showLoadingWheel"
     class="mt-1 mb-1"
     variant="outline-dark"
     >Load More Posts</b-button
@@ -52,6 +53,7 @@ const { cookies } = useCookies();
 const clientHandle = cookies.get("clientHandle");
 
 const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
+const loaded = ref(false);
 const timelinePosts = ref([]);
 const timelineFetched = computed(() => {
   if (timelinePosts.value.length == 0) return false;
@@ -75,7 +77,7 @@ async function fetchTimeline() {
     return new Date(b.createdAt) - new Date(a.createdAt);
   });
   // console.log(timeline[0]);
-  timelinePosts.value = timeline;
+  timelinePosts.value = timeline; loaded.value = true;
 }
 var loadIndex = 2;
 async function loadMorePosts() {
@@ -90,7 +92,7 @@ async function loadMorePosts() {
   });
   // console.log(timeline);
   showLoadingWheel.value = false;
-  timelinePosts.value = timeline;
+  timelinePosts.value = timeline; loaded.value = true;
 }
 </script>
 

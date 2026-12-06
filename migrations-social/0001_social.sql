@@ -1,0 +1,12 @@
+CREATE TABLE originals(collection TEXT NOT NULL, id TEXT NOT NULL, doc TEXT NOT NULL, PRIMARY KEY(collection,id));
+CREATE TABLE users(id TEXT PRIMARY KEY, handle TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password_hash TEXT NOT NULL, pfp TEXT, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE posts(id TEXT PRIMARY KEY, poster TEXT NOT NULL REFERENCES users(id), content TEXT NOT NULL, images TEXT NOT NULL DEFAULT '[]', created TEXT NOT NULL, visibility TEXT NOT NULL DEFAULT 'public', repost_of TEXT);
+CREATE INDEX posts_date ON posts(created DESC,id DESC);
+CREATE INDEX user_posts ON posts(poster,created DESC);
+CREATE TABLE comments(id TEXT PRIMARY KEY, post TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id), content TEXT NOT NULL);
+CREATE INDEX comments_post ON comments(post,id);
+CREATE TABLE likes(post TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,user TEXT NOT NULL REFERENCES users(id),PRIMARY KEY(post,user));
+CREATE TABLE follows(follower TEXT NOT NULL REFERENCES users(id), followed TEXT NOT NULL REFERENCES users(id), PRIMARY KEY(follower,followed));
+CREATE TABLE sessions(digest TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL);
+CREATE TABLE notifications(id TEXT PRIMARY KEY, recipient TEXT NOT NULL REFERENCES users(id), sender TEXT, post TEXT, content TEXT NOT NULL, created TEXT NOT NULL);
+CREATE INDEX recipient_notifications ON notifications(recipient,created DESC);

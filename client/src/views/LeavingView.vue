@@ -17,7 +17,7 @@
       We cannot moderate content in outside links. Follow it at
       your own risk.
     </h4>
-    <a :href="link" class="outgoing-link">{{ link }}</a>
+    <a v-if="link" rel="noopener noreferrer nofollow" :href="link" class="outgoing-link">{{ link }}</a>
   </div>
 </template>
 
@@ -30,7 +30,7 @@ const route = useRoute();
 const router = useRouter();
 
 console.log(route.query)
-const link = computed(()=>route.query.link)
+const link = computed(()=>{try{const u=new URL(route.query.link);return ["http:","https:"].includes(u.protocol)?u.href:null}catch{return null}})
 </script>
 <style scoped>
 .leaving{

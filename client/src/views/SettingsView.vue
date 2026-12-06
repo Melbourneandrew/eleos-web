@@ -1,4 +1,5 @@
 <template>
+ <p><router-link to="/notifications">My notifications</router-link></p>
   <b-row class="soap-header feed">
     <b-col class="logo-col">
       <LotusLogo />

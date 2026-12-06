@@ -1,4 +1,5 @@
 <template>
+  <p class="post-visibility">Posts are public. Text is checked by Cloudflare Workers AI before publication.</p>
   <b-row class="soap-header">
     <b-col class="logo-col">
       <LotusLogo />
@@ -23,10 +24,10 @@
         </label>
       </form>
       <b-button
-        @click.once="newPost"
+        @click="newPost"
         class="post-button"
         variant="outline-dark"
-        :disabled="!sentimentCheckCleared"
+        :disabled="showLoadingWheel || (!sentimentCheckCleared && (postText.trim() || !mediaPreview.length))"
         >Post</b-button
       >
     </div>

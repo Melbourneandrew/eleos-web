@@ -1,0 +1,1 @@
+<template><main><h1>New registration</h1><p>New accounts are paused while phone verification is reconnected. Existing Eleos members can sign in with their original handle and password.</p><router-link to="/login">Log in</router-link></main></template>

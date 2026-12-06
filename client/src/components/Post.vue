@@ -23,7 +23,7 @@
         <div class="post-handle" @click.stop="routeToUserView">
           @{{ props.post.poster.handle }}
         </div>
-        <p class="post-text">{{ props.post.content }}</p>
+        <p class="post-text"><template v-for="(part,i) in parts" :key="i"><a v-if="part.external" :href="part.text" target="_blank" rel="noopener noreferrer nofollow" @click.stop>{{part.text}}</a><router-link v-else-if="part.handle" :to="'/u/'+part.text.slice(1)" @click.stop>{{part.text}}</router-link><template v-else>{{part.text}}</template></template></p>
       </div>
       <!-- POST ACTIONS -->
       <div
@@ -148,6 +148,7 @@ async function unlikePost() {
 function replyToPost() {
   router.push({ path: `/reply/${props.post._id}` });
 }
+const parts=computed(()=>String(props.post.content||"").split(/(https?:\/\/[^\s<>]+|@[A-Za-z0-9_]+)/g).filter(Boolean).map(text=>({text,external:/^https?:\/\//.test(text),handle:/^@[A-Za-z0-9_]+$/.test(text)})));
 const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 </script>
 

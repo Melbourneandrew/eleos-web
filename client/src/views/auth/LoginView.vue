@@ -32,7 +32,7 @@
       >
     </div>
     <div class="signup-link">
-      <a href="/verify-number" class="signup-link">Sign Up</a>
+      <a href="/verify-number" class="signup-link">New registration status</a>
     </div>
     <Loader v-if="showLoader"></Loader>
   </b-col>
