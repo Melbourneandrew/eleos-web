@@ -6,7 +6,7 @@
     <div cols="3" class="signup-link">
       <a
         href="/verify-number"
-        v-if="showSignupLink"
+        v-if="showSignupLink && !archiveMode"
         style="color: black"
         >Sign Up!</a
       >
@@ -51,6 +51,7 @@ const router = useRouter();
 const { cookies } = useCookies();
 const clientHandle = cookies.get("clientHandle");
 
+const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 const timelinePosts = ref([]);
 const timelineFetched = computed(() => {
   if (timelinePosts.value.length == 0) return false;
