@@ -1,8 +1,9 @@
 <template>
+  <header v-if="archiveMode" class="archive-banner"><a href="/">Eleos archive</a> · Read-only staging</header>
   <div class="r-view">
     <router-view />
   </div>
-  <NavBar></NavBar>
+  <NavBar v-if="!archiveMode"></NavBar>
   <b-alert
     class="errorMsg"
     v-show="showErrorMessage"
@@ -16,6 +17,7 @@ import { ref, watch, computed } from "vue";
 import NavBar from "@/components/NavBar.vue";
 import { useStore } from "vuex";
 import { useRouter } from "vue-router";
+const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 const store = useStore();
 const router = useRouter();
 const showErrorMessage = computed(() => store.state.errorMsg);
@@ -25,7 +27,7 @@ watch(showErrorMessage, () => {
 });
 </script>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Fredoka&display=swap");
+.archive-banner { padding: .65rem; background: #fff4cf; font-size: .9rem; text-align:center }
 * {
   font-family: "Fredoka", sans-serif;
 }

@@ -23,12 +23,12 @@
         <div class="post-handle" @click.stop="routeToUserView">
           @{{ props.post.poster.handle }}
         </div>
-        <p class="post-text" v-html="formatPostText"></p>
+        <p class="post-text">{{ props.post.content }}</p>
       </div>
       <!-- POST ACTIONS -->
       <div
         cols="1"
-        v-if="displayPostActions"
+        v-if="displayPostActions && !archiveMode"
         class="post-actions"
       >
         <div class="post-likes">
@@ -148,25 +148,7 @@ async function unlikePost() {
 function replyToPost() {
   router.push({ path: `/reply/${props.post._id}` });
 }
-const formatPostText = computed(() => {
-  let postText = props.post.content;
-  //@'s
-  const handlePattern = /(@[^\s]+)/;
-  postText = postText.replace(
-    handlePattern,
-    `<a @click.stop style="text-decoration: none; color: #e5a400" href="/u/$1">$1</a>`
-  );
-  //LINKS
-  const linkPattern =
-    /(\b(https?|ftp):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/gim;
-
-  postText = postText.replace(
-    linkPattern,
-    `<a @click.stop href="/leaving-eleos?link=$1" target="_blank">Link</a>`
-  );
-
-  return postText;
-});
+const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 </script>
 
 <style scoped>

@@ -113,7 +113,7 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(),
-  routes,
+  routes: import.meta.env.VITE_ARCHIVE === "true" ? routes.filter(r=>["/","/timeline","/post/:postid","/u/:uname","/:catchAll(.*)"].includes(r.path)) : routes,
 });
 
 export default router;

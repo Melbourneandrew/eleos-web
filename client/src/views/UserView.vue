@@ -12,7 +12,7 @@
         {{ userName }}
       </p>
       <p class="username-key">@{{ userHandle }}</p>
-      <b-row class="user-stats">
+      <b-row v-if="!archiveMode" class="user-stats">
         <p class="stat-label first">
           <span class="stat-text">{{
             formatFollowNumbers(userFollowing)
@@ -37,16 +37,16 @@
   <p v-if="showDMsComingSoon">DM's coming soon!</p>
   <p v-if="showIDComingSon">ID Coming soon!</p>
   <!-- ACTION ICONS ROW!-->
-  <b-row v-if="!clientIsUser" class="header-actions">
+  <b-row v-if="!clientIsUser && !archiveMode" class="header-actions">
     <b-col>
       <FollowIcon
         @click="followUser"
-        v-if="showFollowButton"
+        v-if="showFollowButton && !archiveMode"
         :size="32"
       ></FollowIcon>
       <FollowingIcon
         @click="unfollowUser"
-        v-if="showUnfollowButton"
+        v-if="showUnfollowButton && !archiveMode"
         :size="32"
       ></FollowingIcon>
     </b-col>
@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 import FollowIcon from "@/components/icons/FollowIcon.vue";
 import FollowingIcon from "@/components/icons/FollowingIcon.vue";
 import MessageIcon from "@/components/icons/MessageIcon.vue";
