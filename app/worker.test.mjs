@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { hash } from "bcryptjs";
-import app from "./worker.mjs";
+import app from "./runtime/index.ts";
 test("restored public fields, authentication, writes and private boundaries", async () => {
   const db = new DatabaseSync(":memory:");
   db.exec(
@@ -27,9 +27,9 @@ test("restored public fields, authentication, writes and private boundaries", as
             ? [Object.fromEntries(a.map((x, i) => ["v" + (i + 1), x]))]
             : a;
         const op = (a) => ({
-          first: () => s.get(...args(a)),
-          all: () => ({ results: s.all(...args(a)) }),
-          run: () => ({ meta: s.run(...args(a)) }),
+          first: async () => s.get(...args(a)),
+          all: async () => ({ results: s.all(...args(a)) }),
+          run: async () => ({ meta: s.run(...args(a)) }),
         });
         return { ...op([]), bind: (...a) => op(a) };
       },
