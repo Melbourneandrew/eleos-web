@@ -1,5 +1,4 @@
 <template>
-  <p class="post-visibility">Posts are public. Text is checked by Cloudflare Workers AI before publication.</p>
   <b-row class="soap-header">
     <b-col class="logo-col">
       <LotusLogo />
@@ -54,6 +53,7 @@
       :links="mediaPreview"
     ></PostImages>
   </div>
+  <small class="text-muted">Posts are public. Cloudflare Workers AI checks text before publication.</small>
   <!-- ERRORS/LOADING -->
   <p v-if="showMaxFileSizeError" style="color: red">
     File too large. Max 12mb

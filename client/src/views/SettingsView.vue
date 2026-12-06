@@ -1,5 +1,4 @@
 <template>
- <p><router-link to="/notifications">My notifications</router-link></p>
   <b-row class="soap-header feed">
     <b-col class="logo-col">
       <LotusLogo />
@@ -10,6 +9,7 @@
   <div class="options">
     <a href="/pfp">Change Profile Picture</a>
     <a class="link" @click="logOut">Log out</a>
+    <router-link to="/notifications">My notifications</router-link>
   </div>
 </template>
 

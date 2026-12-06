@@ -29,7 +29,7 @@
   <p v-if="loaded && timelinePosts.length===0">No posts yet.</p>
   <b-button
     @click="loadMorePosts"
-    v-if="timelinePosts.length >= 35 && !showLoadingWheel"
+    v-if="timelineFetched && !endReached && !showLoadingWheel"
     class="mt-1 mb-1"
     variant="outline-dark"
     >Load More Posts</b-button
@@ -53,7 +53,7 @@ const { cookies } = useCookies();
 const clientHandle = cookies.get("clientHandle");
 
 const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
-const loaded = ref(false);
+const loaded = ref(false), endReached = ref(false);
 const timelinePosts = ref([]);
 const timelineFetched = computed(() => {
   if (timelinePosts.value.length == 0) return false;
@@ -85,6 +85,7 @@ async function loadMorePosts() {
   showLoadingWheel.value = true;
   let timeline = await soapGetTimeline(loadIndex);
   loadIndex++;
+  if (!timeline.timeline.length) endReached.value = true;
 
   timeline = currentTimeline.concat(...timeline.timeline);
   timeline = timeline.sort((a, b) => {

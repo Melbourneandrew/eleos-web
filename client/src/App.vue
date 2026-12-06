@@ -27,6 +27,7 @@ watch(showErrorMessage, () => {
 });
 </script>
 <style>
+@import "./assets/fredoka/font.css";
 .archive-banner { padding: .65rem; background: #fff4cf; font-size: .9rem; text-align:center }
 * {
   font-family: "Fredoka", sans-serif;
