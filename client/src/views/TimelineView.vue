@@ -8,7 +8,7 @@
         href="/login"
         v-if="showSignupLink && !archiveMode"
         style="color: black"
-        >Sign Up!</a
+        >Log in</a
       >
     </div>
   </b-row>

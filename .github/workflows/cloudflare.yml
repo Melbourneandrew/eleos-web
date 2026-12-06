@@ -19,5 +19,5 @@ jobs:
       - run: npm ci --ignore-scripts
         working-directory: app
       - run: node --test app/worker.test.mjs
-      - run: npx --no-install vite build --mode social
+      - run: npm run build:social
         working-directory: client
