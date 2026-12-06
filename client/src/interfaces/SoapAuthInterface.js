@@ -1,3 +1,5 @@
+import { Effect } from "effect";
+import { login, logout } from "../social-api/account";
 import checkError from "./utils/checkError";
 const url = `${import.meta.env.VITE_APP_URL}/user`;
 
@@ -39,32 +41,14 @@ export async function soapSubmitVerificationCode(code, userId) {
   return verifyNumberResponse;
 }
 export async function soapLogin(username, password) {
-  let loginResponse = await fetch(
-    `${url}/request-token/`,
-    {
-      method: "POST",
-      credentials: 'include',
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
-    }
-  );
-  checkError(loginResponse);
-  return loginResponse;
+  const response = await Effect.runPromise(login(url, username, password));
+  await checkError(response);
+  return response;
 }
 export async function soapLogout() {
-  console.log("logging out...");
-  let logoutResponse = await fetch(`${url}/logout/`, {
-    method: "POST",
-    credentials: "include",
-  });
-  await checkError(logoutResponse);
-  return logoutResponse;
+  const response = await Effect.runPromise(logout(url));
+  await checkError(response);
+  return response;
 }
 export async function soapSignup(
   displayName,

@@ -9,7 +9,13 @@
     "preview": "vite preview",
     "deploy-production": "gcloud run deploy web-client --source .",
     "deploy-staging": "gcloud run deploy staging-web-client --source .",
-    "build:social": "NODE_ENV=production vite build --mode social"
+    "build:social": "NODE_ENV=production vite build --mode social",
+    "format": "prettier --write src/social-api",
+    "format:check": "prettier --check src/social-api",
+    "lint": "eslint src/social-api --max-warnings 0",
+    "typecheck": "tsc -p tsconfig.browser.json",
+    "test:adapters": "tsx --test test/social-api.test.ts",
+    "check:adapters": "npm run format:check && npm run lint && npm run typecheck && npm run test:adapters"
   },
   "dependencies": {
     "axios": "^1.1.3",
@@ -20,10 +26,18 @@
     "vue3-cookies": "^1.0.6",
     "vue3-tel-input": "^1.0.4",
     "vue3-touch-events": "^4.1.0",
-    "vuex": "^4.0.2"
+    "vuex": "^4.0.2",
+    "effect": "4.2.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^3.2.0",
-    "vite": "^3.2.0"
+    "vite": "^3.2.0",
+    "eslint": "9.39.5",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "typescript-eslint": "8.74.0",
+    "@eslint/js": "9.39.5",
+    "eslint-config-prettier": "10.1.9"
   }
 }

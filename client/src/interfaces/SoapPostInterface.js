@@ -83,19 +83,3 @@ export async function soapDeletePost(postID){
   checkError(deletePostResponse);
   return deletePostResponse;
 }
-export async function soapGetTimeline(batches=1) {
-  const fetchTimelineResponse = await fetch(
-    `${url}/timeline/${batches}`,
-    {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-    }
-  );
-  checkError(fetchTimelineResponse);
-  const timeline = await fetchTimelineResponse.json();
-  return timeline;
-}

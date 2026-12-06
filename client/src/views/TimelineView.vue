@@ -41,9 +41,9 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { computed } from "vue";
 import Post from "@/components/Post.vue";
-import { soapGetTimeline } from "@/interfaces/SoapPostInterface.js";
+import { useTimeline } from "../social-api/useTimeline";
 import { useRouter } from "vue-router";
 import LotusLogo from "../components/icons/LotusLogo.vue";
 import { useCookies } from "vue3-cookies";
@@ -53,48 +53,9 @@ const { cookies } = useCookies();
 const clientHandle = cookies.get("clientHandle");
 
 const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
-const loaded = ref(false), endReached = ref(false);
-const timelinePosts = ref([]);
-const timelineFetched = computed(() => {
-  if (timelinePosts.value.length == 0) return false;
-  else return true;
-});
-const showLoadingWheel = ref(false);
-const showSignupLink = computed(() => {
-  if (cookies.get("clientHandle") == null) return true;
-  else return false;
-});
-fetchTimeline();
-async function fetchTimeline() {
-  console.log("fetching timeline");
-  let timeline = await soapGetTimeline();
-  if (timeline.timeline == undefined) {
-    console.log("Bad timeline");
-    router.push({ path: "/login" });
-    return;
-  }
-  timeline = timeline.timeline.sort((a, b) => {
-    return new Date(b.createdAt) - new Date(a.createdAt);
-  });
-  // console.log(timeline[0]);
-  timelinePosts.value = timeline; loaded.value = true;
-}
-var loadIndex = 2;
-async function loadMorePosts() {
-  const currentTimeline = timelinePosts.value;
-  showLoadingWheel.value = true;
-  let timeline = await soapGetTimeline(loadIndex);
-  loadIndex++;
-  if (!timeline.timeline.length) endReached.value = true;
-
-  timeline = currentTimeline.concat(...timeline.timeline);
-  timeline = timeline.sort((a, b) => {
-    return new Date(b.createdAt) - new Date(a.createdAt);
-  });
-  // console.log(timeline);
-  showLoadingWheel.value = false;
-  timelinePosts.value = timeline; loaded.value = true;
-}
+const showSignupLink = computed(() => cookies.get("clientHandle") == null);
+const { loaded, endReached, timelinePosts, timelineFetched, showLoadingWheel, loadMorePosts } =
+  useTimeline(import.meta.env.VITE_APP_URL, () => router.push({ path: "/login" }));
 </script>
 
 <style scoped>

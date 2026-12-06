@@ -1,0 +1,107 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import { Effect, Fiber } from 'effect';
+import { analyze, checkDraft } from '../src/social-api/analysis';
+import { listNotifications } from '../src/social-api/notifications';
+import { errorMessage } from '../src/social-api/http';
+import { login, logout } from '../src/social-api/account';
+import { loadPage } from '../src/social-api/timeline';
+
+test('sentiment honors the safety decision and rejects unknown verdicts', async () => {
+  for (const [sentiment, flagged, expected] of [
+    ['Positive', false, 'POSITIVE'],
+    ['Mixed', false, 'NEUTRAL'],
+    ['Negative', false, 'NEGATIVE'],
+    ['Positive', true, 'NEGATIVE'],
+  ] as const) {
+    const state = await Effect.runPromise(
+      analyze('Example', async (_, init) => {
+        assert.equal(init?.body, JSON.stringify({ text: 'Example' }));
+        return Response.json({ sentiment, flagged });
+      }),
+    );
+    assert.equal(state.style, expected);
+    assert.equal(state.accepted, expected !== 'NEGATIVE');
+  }
+  const failure = await Effect.runPromise(
+    Effect.flip(
+      analyze('Example', async () => Response.json({ sentiment: 'else', flagged: false })),
+    ),
+  );
+  assert.equal(failure.kind, 'invalid-response');
+});
+test('editing a draft interrupts the debounce before any data leaves the browser', async () => {
+  let calls = 0;
+  const fiber = Effect.runFork(
+    checkDraft(
+      'example',
+      () => calls++,
+      async () => {
+        calls++;
+        return Response.json({});
+      },
+    ),
+  );
+  await Effect.runPromise(Fiber.interrupt(fiber));
+  assert.equal(calls, 0);
+});
+test('interrupting an active request aborts fetch', async () => {
+  let begin!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    begin = resolve;
+  });
+  let signal: AbortSignal | null | undefined;
+  const fiber = Effect.runFork(
+    analyze('example', async (_, init) => {
+      signal = init?.signal;
+      begin();
+      await new Promise<void>((r) => signal?.addEventListener('abort', () => r(), { once: true }));
+      return Response.json({});
+    }),
+  );
+  await pending;
+  await Effect.runPromise(Fiber.interrupt(fiber));
+  assert.equal(signal?.aborted, true);
+});
+test('notifications and timeline validate their JSON; sign-in is distinct from a malformed payload', async () => {
+  const values = await Effect.runPromise(
+    listNotifications(async () =>
+      Response.json({ notifications: [{ id: 'one', content: 'notification', post: null }] }),
+    ),
+  );
+  assert.equal(values[0]?.id, 'one');
+  const denied = await Effect.runPromise(
+    Effect.flip(listNotifications(async () => new Response(null, { status: 401 }))),
+  );
+  assert.equal(denied.status, 401);
+  const bad = await Effect.runPromise(
+    Effect.flip(loadPage('/api', 1, async () => Response.json({ timeline: [{}] }))),
+  );
+  assert.equal(bad.kind, 'invalid-response');
+  assert.deepEqual(
+    await Effect.runPromise(
+      loadPage('/api', 2, async (url, init) => {
+        assert.equal(url, '/api/post/timeline/2');
+        assert.equal(init?.method, 'POST');
+        return Response.json({ timeline: [] });
+      }),
+    ),
+    [],
+  );
+});
+test('account requests carry same-site cookies and error reporting leaves the body readable', async () => {
+  for (const program of [
+    login('/api/user', 'fixture', 'fixture', send),
+    logout('/api/user', send),
+  ]) {
+    const response = await Effect.runPromise(program);
+    assert.equal(await Effect.runPromise(errorMessage(response)), 'fixture error');
+    assert.deepEqual(await response.json(), { m: 'fixture error' });
+  }
+  async function send(url: RequestInfo | URL, init?: RequestInit) {
+    assert.equal(init?.method, 'POST');
+    assert.equal(init?.credentials, 'include');
+    assert.match(String(url), /^\/api\/user\/(request-token|logout)\/$/);
+    return Response.json({ m: 'fixture error' }, { status: 401 });
+  }
+});

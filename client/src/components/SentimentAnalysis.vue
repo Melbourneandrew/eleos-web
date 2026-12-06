@@ -19,36 +19,11 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { useDraftAnalysis } from '../social-api/useDraftAnalysis';
 const props = defineProps({ postText: String });
-const emit = defineEmits(["sentimentIsPositive", "sentimentIsNegative", "sentimentUnknown"]);
-const showInitialMessage=ref(true), sentimentAnalyzed=ref(false), sentimentClass=ref(""), showLoadingAnimation=ref(false), analysisMessage=ref("");
-watch(()=>props.postText, (text,_,cleanup)=>{
-  emit("sentimentUnknown");
-  showInitialMessage.value=!text?.trim(); showLoadingAnimation.value=false; sentimentAnalyzed.value=false;
-  if (!text?.trim()) return;
-  const abort=new AbortController();
-  const timer=setTimeout(async()=>{
-    showLoadingAnimation.value=true;
-    try {
-      const r=await fetch("/api/analyze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text}),signal:abort.signal});
-      if(!r.ok) throw Error();
-      const d=await r.json();
-      const ok=!d.flagged&&d.sentiment!=="Negative";
-      sentimentClass.value=!ok?"NEGATIVE":d.sentiment==="Positive"?"POSITIVE":"NEUTRAL";
-      analysisMessage.value=d.flagged?"Your message has been flagged as explicit or unacceptable.":({
-        Positive:"Great work! Sentiment analysis has determined that this message is positive!",
-        Negative:"Sentiment analysis has determined that your message is negative. Please reframe it before posting.",
-        Mixed:"Sentiment analysis has determined that your message is Neutral. You may post it, but we encourage a positive reframing!"
-      })[d.sentiment];
-      emit(ok?"sentimentIsPositive":"sentimentIsNegative");
-    }catch{
-      if(abort.signal.aborted)return;
-      sentimentClass.value="NEGATIVE"; analysisMessage.value="Analysis is unavailable. Please try again."; emit("sentimentUnknown");
-    }finally{if(!abort.signal.aborted){showLoadingAnimation.value=false;sentimentAnalyzed.value=true}}
-  },1500);
-  cleanup(()=>{clearTimeout(timer);abort.abort()});
-});
+const emit = defineEmits(['sentimentIsPositive', 'sentimentIsNegative', 'sentimentUnknown']);
+const {showInitialMessage, sentimentAnalyzed, sentimentClass, showLoadingAnimation, analysisMessage} =
+  useDraftAnalysis(() => props.postText, emit);
 </script>
 <style scoped>
 p {

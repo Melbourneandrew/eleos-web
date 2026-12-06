@@ -23,3 +23,5 @@ The production build sets NODE_ENV explicitly. With this older Vite release, a c
 The production Worker entry point is `app/runtime/index.ts`. It authenticates the gateway, supplies the request's Cloudflare bindings to Effect, and dispatches typed session, read and write workflows. Separate modules handle D1 queries, the session cookie, moderation and R2 media. The `edge/` directory remains the separate staging-only archive.
 
 Run `npm ci` and `npm run check:runtime` in `app/` for strict TypeScript, ESLint, Prettier and fixture-backed API tests. In `client/`, run `npm ci --ignore-scripts` and `npm run build:social`. Worker-only deployments do not require a data import or schema change. The installed Effect version is pinned; see [Effect](https://effect.website/) for its runtime and schema APIs.
+
+The social browser build keeps the historical Vue templates. Its `client/src/social-api` directory contains Effect 4.2.0 adapters for timeline pagination, notifications, session requests and draft sentiment checks. Run `npm ci && npm run check:adapters && npm run build:social` from `client` to verify the browser changes.
