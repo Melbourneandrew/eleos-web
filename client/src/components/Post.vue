@@ -23,7 +23,7 @@
         <div class="post-handle" @click.stop="routeToUserView">
           @{{ props.post.poster.handle }}
         </div>
-        <p class="post-text"><template v-for="(part,i) in parts" :key="i"><a v-if="part.external" :href="part.text" target="_blank" rel="noopener noreferrer nofollow" @click.stop>{{part.text}}</a><router-link v-else-if="part.handle" :to="'/u/'+part.text.slice(1)" @click.stop>{{part.text}}</router-link><template v-else>{{part.text}}</template></template></p>
+        <p class="post-text"><template v-for="(part,i) in parts" :key="i"><router-link v-if="part.external" :to="{path:'/leaving-eleos',query:{link:part.text}}" target="_blank" rel="noopener noreferrer nofollow" @click.stop>Link</router-link><router-link class="mention" v-else-if="part.handle" :to="'/u/'+part.text.slice(1)" @click.stop>{{part.text}}</router-link><template v-else>{{part.text}}</template></template></p>
       </div>
       <!-- POST ACTIONS -->
       <div
@@ -153,6 +153,7 @@ const archiveMode = import.meta.env.VITE_ARCHIVE === "true";
 </script>
 
 <style scoped>
+.mention { color: #e5a400; text-decoration: none; }
 .post {
   margin: auto;
   border: none;
