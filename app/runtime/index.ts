@@ -1,4 +1,4 @@
-import { Effect, Cause } from 'effect';
+import { Effect } from 'effect';
 import type { Env } from './bindings';
 import { Bindings, attempt } from './boundary';
 import { readRoute } from './read';
@@ -9,9 +9,9 @@ import { viewer } from './session';
 import { json, HttpError } from './http';
 const route = Effect.fn('Social.route')(function* (request: Request) {
   const env = yield* Bindings;
-  const url = new URL(request.url),
-    pathname = url.pathname.replace(/\/+$/, '') || '/',
-    method = request.method;
+  const url = new URL(request.url);
+  const pathname = url.pathname.replace(/\/+$/, '') || '/';
+  const method = request.method;
   const gated =
     env.ENVIRONMENT === 'staging'
       ? request.headers.get('authorization') === 'Bearer ' + env.STAGING_KEY
@@ -31,7 +31,7 @@ const route = Effect.fn('Social.route')(function* (request: Request) {
   if (session) return session;
   const viewerAccount = yield* attempt(current);
   const id = viewerAccount?.id ?? '';
-  const read = yield* readRoute(request, env, url, pathname, method, viewerAccount, id);
+  const read = yield* readRoute(request, env, pathname, method, viewerAccount, id);
   if (read) return read;
   return yield* writeRoute(request, env, pathname, method, viewerAccount, id);
 });
@@ -44,14 +44,8 @@ export default {
           HttpError: (error) => Effect.succeed(json({ m: error.message }, error.status)),
           DependencyFailure: () => Effect.succeed(json({ m: 'Temporarily unavailable' }, 503)),
         }),
-        Effect.catchCause((cause) => {
-          const error = Cause.squash(cause);
-          return Effect.succeed(
-            error instanceof HttpError
-              ? json({ m: error.message }, error.status)
-              : json({ m: 'Temporarily unavailable' }, 503),
-          );
-        }),
+        // Unexpected defects must never expose internal errors at the HTTP boundary.
+        Effect.catchCause(() => Effect.succeed(json({ m: 'Temporarily unavailable' }, 503))),
       ),
     );
   },

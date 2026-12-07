@@ -1,5 +1,5 @@
 import { Effect, Schema } from 'effect';
-import { sendRequest, readOk, RequestError } from './http';
+import { requestJson, RequestError } from './http';
 
 const Post = Schema.Struct({
   _id: Schema.String,
@@ -25,7 +25,7 @@ export const loadPage = Effect.fn('Eleos.loadTimelinePage')(function* (
   page: number,
   send: typeof fetch = fetch,
 ) {
-  const res = yield* sendRequest(
+  const body = yield* requestJson(
     base + '/post/timeline/' + page,
     {
       method: 'POST',
@@ -34,7 +34,6 @@ export const loadPage = Effect.fn('Eleos.loadTimelinePage')(function* (
     },
     send,
   );
-  const body = yield* readOk(res);
   if (!validPage(body)) return yield* new RequestError({ kind: 'invalid-response' });
   return body.timeline;
 });

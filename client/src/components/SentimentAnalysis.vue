@@ -1,15 +1,12 @@
 <template>
   <div class="sentiment-analysis">
     <p v-show="showInitialMessage">
-      Write something positive! Only positive messages can be
-      posted on this platform
+      Write something positive! Only positive messages can be posted on this platform
     </p>
     <p v-if="sentimentAnalyzed" :class="[sentimentClass]">
       {{ analysisMessage }}
     </p>
-    <p v-if="showLoadingAnimation" class="analyzing-message">
-      Analyzing sentiment...
-    </p>
+    <p v-if="showLoadingAnimation" class="analyzing-message">Analyzing sentiment...</p>
     <div v-if="showLoadingAnimation" class="lds-facebook">
       <div></div>
       <div></div>
@@ -22,8 +19,13 @@
 import { useDraftAnalysis } from '../social-api/useDraftAnalysis';
 const props = defineProps({ postText: String });
 const emit = defineEmits(['sentimentIsPositive', 'sentimentIsNegative', 'sentimentUnknown']);
-const {showInitialMessage, sentimentAnalyzed, sentimentClass, showLoadingAnimation, analysisMessage} =
-  useDraftAnalysis(() => props.postText, emit);
+const {
+  showInitialMessage,
+  sentimentAnalyzed,
+  sentimentClass,
+  showLoadingAnimation,
+  analysisMessage,
+} = useDraftAnalysis(() => props.postText, emit);
 </script>
 <style scoped>
 p {
@@ -65,8 +67,7 @@ p {
   left: 4px;
   width: 12px;
   background: rgb(66, 66, 66);
-  animation: lds-facebook 1.2s cubic-bezier(0, 0.5, 0.5, 1)
-    infinite;
+  animation: lds-facebook 1.2s cubic-bezier(0, 0.5, 0.5, 1) infinite;
 }
 .lds-facebook div:nth-child(1) {
   left: 8px;

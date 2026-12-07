@@ -6,6 +6,10 @@ import { listNotifications } from '../src/social-api/notifications';
 import { errorMessage } from '../src/social-api/http';
 import { login, logout } from '../src/social-api/account';
 import { loadPage } from '../src/social-api/timeline';
+import { useTimeline } from '../src/social-api/useTimeline';
+import { postParts, externalUrl } from '../src/social-api/postText';
+import { effectScope } from 'vue';
+import { setImmediate } from 'node:timers/promises';
 
 test('sentiment honors the safety decision and rejects unknown verdicts', async () => {
   for (const [sentiment, flagged, expected] of [
@@ -106,7 +110,6 @@ test('account requests carry same-site cookies and error reporting leaves the bo
   }
 });
 
-import { postParts, externalUrl } from '../src/social-api/postText';
 test('mentions and links preserve their source text and external URLs require HTTP(S)', () => {
   const parts = postParts('Hello @friend visit https://example.com/page.');
   assert.equal(parts.map((p) => p.text).join(''), 'Hello @friend visit https://example.com/page.');
@@ -115,4 +118,82 @@ test('mentions and links preserve their source text and external URLs require HT
   assert.equal(externalUrl('https://example.com'), 'https://example.com/');
   for (const invalid of ['data:,example', '/relative', null, ['https://example.com']])
     assert.equal(externalUrl(invalid), null);
+});
+
+test('interrupting JSON decoding aborts the stream after headers arrive', async () => {
+  let started!: () => void;
+  const reading = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let signal: AbortSignal | null | undefined;
+  const fiber = Effect.runFork(
+    loadPage('/api', 1, async (_url, init) => {
+      signal = init?.signal;
+      return new Response(
+        new ReadableStream(
+          {
+            start(controller) {
+              signal?.addEventListener('abort', () => controller.close(), { once: true });
+            },
+            pull() {
+              started();
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+      );
+    }),
+  );
+  await reading;
+  await Effect.runPromise(Fiber.interrupt(fiber));
+  assert.equal(signal?.aborted, true);
+});
+
+test('a transient timeline error can retry the same page without redirecting to login', async () => {
+  const scope = effectScope();
+  let requests = 0;
+  let redirects = 0;
+  try {
+    const view = scope.run(() =>
+      useTimeline(
+        '/api',
+        () => redirects++,
+        async (url) => {
+          assert.equal(url, '/api/post/timeline/1');
+          return ++requests === 1
+            ? new Response(null, { status: 503 })
+            : Response.json({ timeline: [] });
+        },
+      ),
+    );
+    assert(view);
+    await setImmediate();
+    assert.equal(view.loadFailed.value, true);
+    assert.equal(redirects, 0);
+    view.loadMorePosts();
+    await setImmediate();
+    assert.equal(requests, 2);
+    assert.equal(view.loaded.value, true);
+    assert.equal(view.loadFailed.value, false);
+  } finally {
+    scope.stop();
+  }
+});
+test('a timeline requiring a session sends the reader to login', async () => {
+  const scope = effectScope();
+  let redirects = 0;
+  try {
+    const view = scope.run(() =>
+      useTimeline(
+        '/api',
+        () => redirects++,
+        async () => new Response(null, { status: 401 }),
+      ),
+    );
+    await setImmediate();
+    assert.equal(redirects, 1);
+    assert.equal(view?.loadFailed.value, false);
+  } finally {
+    scope.stop();
+  }
 });

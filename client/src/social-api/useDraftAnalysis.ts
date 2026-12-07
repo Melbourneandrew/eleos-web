@@ -6,11 +6,11 @@ export function useDraftAnalysis(
   readText: () => string | undefined,
   emit: (event: 'sentimentUnknown' | 'sentimentIsPositive' | 'sentimentIsNegative') => void,
 ) {
-  const showInitialMessage = ref(true),
-    sentimentAnalyzed = ref(false),
-    sentimentClass = ref(''),
-    showLoadingAnimation = ref(false),
-    analysisMessage = ref('');
+  const showInitialMessage = ref(true);
+  const sentimentAnalyzed = ref(false);
+  const sentimentClass = ref('');
+  const showLoadingAnimation = ref(false);
+  const analysisMessage = ref('');
   watch(readText, (text, _, cleanup) => {
     emit('sentimentUnknown');
     showInitialMessage.value = !text?.trim();

@@ -1,5 +1,5 @@
 import { Effect, Schema } from 'effect';
-import { sendRequest, readOk, RequestError } from './http';
+import { requestJson, RequestError } from './http';
 
 const Analysis = Schema.Struct({
   sentiment: Schema.Literals(['Positive', 'Negative', 'Mixed']),
@@ -17,7 +17,7 @@ export const analyze = Effect.fn('Eleos.analyze')(function* (
   text: string,
   send: typeof fetch = fetch,
 ) {
-  const response = yield* sendRequest(
+  const body = yield* requestJson(
     '/api/analyze',
     {
       method: 'POST',
@@ -26,7 +26,6 @@ export const analyze = Effect.fn('Eleos.analyze')(function* (
     },
     send,
   );
-  const body = yield* readOk(response);
   const { flagged, sentiment } = yield* Schema.decodeUnknownEffect(Analysis)(body).pipe(
     Effect.mapError(() => new RequestError({ kind: 'invalid-response' })),
   );
