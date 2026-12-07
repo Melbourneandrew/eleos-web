@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite --host 127.0.0.1",
     "build": "vite build --mode production",
     "preview": "vite preview",
     "deploy-production": "gcloud run deploy web-client --source .",

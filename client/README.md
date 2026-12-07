@@ -5,3 +5,5 @@ This template should help get you started developing with Vue 3 in Vite. The tem
 ## Recommended IDE Setup
 
 - [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
+
+The social site's browser bundle and the Worker have separate dependency locks. CI audits both production dependency sets. Use the local development server on loopback only. The historical Vite 3 development toolchain still has advisories that require a separate major-version upgrade. It is not deployed to Cloudflare.
