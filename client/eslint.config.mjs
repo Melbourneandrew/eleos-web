@@ -12,6 +12,8 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
       'no-console': 'error',
+      'one-var': ['error', 'never'],
+      '@typescript-eslint/only-throw-error': 'error',
     },
   },
   prettier,

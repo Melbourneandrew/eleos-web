@@ -4,13 +4,13 @@ import { loadPage, newestFirst, type TimelinePost } from './timeline';
 
 export function useTimeline(base: string, onFailure: () => void) {
   const timelinePosts = ref<readonly TimelinePost[]>([]);
-  const loaded = ref(false),
-    endReached = ref(false),
-    pending = ref(false);
+  const loaded = ref(false);
+  const endReached = ref(false);
+  const pending = ref(false);
   const timelineFetched = computed(() => timelinePosts.value.length > 0);
   const showLoadingWheel = computed(() => pending.value && loaded.value);
-  let nextPage = 1,
-    cancel: (() => void) | undefined;
+  let nextPage = 1;
+  let cancel: (() => void) | undefined;
   function loadMorePosts() {
     if (pending.value || endReached.value) return;
     pending.value = true;

@@ -116,3 +116,32 @@ test('mentions and links preserve their source text and external URLs require HT
   for (const invalid of ['data:,example', '/relative', null, ['https://example.com']])
     assert.equal(externalUrl(invalid), null);
 });
+
+test('interrupting JSON decoding aborts the stream after headers arrive', async () => {
+  let started!: () => void;
+  const reading = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  let signal: AbortSignal | null | undefined;
+  const fiber = Effect.runFork(
+    loadPage('/api', 1, async (_url, init) => {
+      signal = init?.signal;
+      return new Response(
+        new ReadableStream(
+          {
+            start(controller) {
+              signal?.addEventListener('abort', () => controller.close(), { once: true });
+            },
+            pull() {
+              started();
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+      );
+    }),
+  );
+  await reading;
+  await Effect.runPromise(Fiber.interrupt(fiber));
+  assert.equal(signal?.aborted, true);
+});

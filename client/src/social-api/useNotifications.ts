@@ -3,8 +3,8 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { listNotifications, type NotificationItem } from './notifications';
 
 export function useNotifications() {
-  const notifications = ref<readonly NotificationItem[]>([]),
-    message = ref('Loading…');
+  const notifications = ref<readonly NotificationItem[]>([]);
+  const message = ref('Loading…');
   let cancel: (() => void) | undefined;
   onMounted(() => {
     const fiber = Effect.runFork(

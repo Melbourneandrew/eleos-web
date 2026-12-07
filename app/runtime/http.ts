@@ -1,4 +1,3 @@
-const oid = /^[a-f0-9]{24}$/;
 import { Data, Schema } from 'effect';
 export class HttpError extends Data.TaggedError('HttpError')<{
   readonly status: number;
@@ -58,16 +57,3 @@ export async function form(req: Request) {
 }
 
 const isBody = Schema.is(Schema.Record(Schema.String, Schema.Unknown));
-export function idOK(v: unknown): string {
-  if (typeof v !== 'string' || !oid.test(v)) fail(400, 'Invalid identifier');
-  return v;
-}
-export function txt(v: unknown, n: number): string {
-  if (typeof v !== 'string' || v.length > n || !v.trim()) fail(400, 'Enter a shorter message');
-  return v.trim();
-}
-export function page(v: string): number {
-  const n = Number(v);
-  if (!Number.isInteger(n) || n < 1 || n > 10000) fail(400, 'Invalid page');
-  return (n - 1) * 35;
-}

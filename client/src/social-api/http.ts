@@ -22,6 +22,18 @@ export const readOk = Effect.fn('Eleos.readOk')(function* (response: Response) {
   return yield* readJson(response);
 });
 
+// Keep the fetch signal alive until the body has been read, including after headers arrive.
+export const requestJson = (url: string, init: RequestInit, send: typeof fetch = fetch) =>
+  Effect.acquireUseRelease(
+    Effect.sync(() => new AbortController()),
+    (controller) =>
+      Effect.tryPromise({
+        try: () => send(url, { ...init, signal: controller.signal }),
+        catch: () => new RequestError({ kind: 'network' }),
+      }).pipe(Effect.flatMap(readOk)),
+    (controller) => Effect.sync(() => controller.abort()),
+  );
+
 const errorBody = Schema.is(
   Schema.Struct({ m: Schema.optional(Schema.String), error: Schema.optional(Schema.String) }),
 );

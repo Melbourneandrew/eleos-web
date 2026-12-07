@@ -3,12 +3,13 @@ import { attempt } from './boundary';
 import type { Env } from './bindings';
 import type { Viewer, CommentRow, PostRow, AuthorRow } from './models';
 import { query, rows, visible, fields, author, post, getPost } from './posts';
-import { json, HttpError, body, txt, page } from './http';
+import { json, HttpError, body } from './http';
 import { classify } from './moderation';
+import { messageText, pageOffset, pathSegment } from './input';
+
 export const readRoute = Effect.fn('Social.readRoute')(function* (
   request: Request,
   env: Env,
-  url: URL,
   pathname: string,
   method: string,
   viewerAccount: Viewer | null,
@@ -19,14 +20,16 @@ export const readRoute = Effect.fn('Social.readRoute')(function* (
   if (pathname === '/api/analyze' && method === 'POST') {
     if (!viewerAccount) return yield* new HttpError({ status: 401, message: 'Please log in' });
     const d = yield* attempt(() => body(request));
-    return json(yield* attempt(() => classify(env, txt(d.text, 800))));
+    const text = yield* messageText(d.text, 800);
+    return json(yield* attempt(() => classify(env, text)));
   }
-  let m;
-  if (method === 'POST' && (m = pathname.match(/^\/api\/post\/timeline\/(\d+)$/))) {
-    const match = m;
+  const timeline = method === 'POST' && pathname.match(/^\/api\/post\/timeline\/(\d+)$/);
+  if (timeline) {
+    const [, rawPage] = timeline;
     const limitToFollowing = env.TIMELINE_MODE !== 'public';
     if (limitToFollowing && !viewerAccount)
       return yield* new HttpError({ status: 401, message: 'Please log in to view your timeline' });
+    const offset = yield* pageOffset(rawPage);
     const source =
       fields +
       ' WHERE ' +
@@ -36,14 +39,13 @@ export const readRoute = Effect.fn('Social.readRoute')(function* (
         : '') +
       ' ORDER BY p.created DESC,p.id DESC LIMIT 35 OFFSET ?2';
     return json({
-      timeline: (yield* attempt(() => rows<PostRow>(query(env, source, id, page(match[1]))))).map(
-        post,
-      ),
+      timeline: (yield* attempt(() => rows<PostRow>(query(env, source, id, offset)))).map(post),
     });
   }
-  if (method === 'GET' && (m = pathname.match(/^\/api\/post\/one\/([a-f0-9]{24})$/))) {
-    const match = m;
-    const postRow = yield* attempt(() => getPost(env, match[1], id));
+  const postDetails = method === 'GET' && pathname.match(/^\/api\/post\/one\/([a-f0-9]{24})$/);
+  if (postDetails) {
+    const [, postId] = postDetails;
+    const postRow = yield* attempt(() => getPost(env, postId, id));
     if (!postRow) return yield* new HttpError({ status: 404, message: 'Post not found' });
     const comments = yield* attempt(() =>
       rows<CommentRow>(
@@ -63,13 +65,16 @@ export const readRoute = Effect.fn('Social.readRoute')(function* (
       })),
     });
   }
-  if (method === 'GET' && (m = pathname.match(/^\/api\/user\/profile\/([^/]+)\/(\d+)$/))) {
-    const match = m;
+  const profile = method === 'GET' && pathname.match(/^\/api\/user\/profile\/([^/]+)\/(\d+)$/);
+  if (profile) {
+    const [, rawHandle, rawPage] = profile;
+    const handle = yield* pathSegment(rawHandle);
+    const offset = yield* pageOffset(rawPage);
     const a = yield* attempt(() =>
       query(
         env,
         'SELECT id AS authorId,name,handle,pfp FROM users WHERE handle=? AND active=1',
-        decodeURIComponent(match[1]),
+        handle,
       ).first<AuthorRow>(),
     );
     if (!a) return yield* new HttpError({ status: 404, message: 'Profile not found' });
@@ -83,7 +88,7 @@ export const readRoute = Effect.fn('Social.readRoute')(function* (
             ' ORDER BY p.created DESC,p.id DESC LIMIT 35 OFFSET ?3',
           id,
           a.authorId,
-          page(match[2]),
+          offset,
         ),
       ),
     );
@@ -106,19 +111,19 @@ export const readRoute = Effect.fn('Social.readRoute')(function* (
       },
     });
   }
-  if (method === 'GET' && (m = pathname.match(/^\/api\/user\/(followers|following)\/([^/]+)$/))) {
-    const match = m;
+  const connections =
+    method === 'GET' && pathname.match(/^\/api\/user\/(followers|following)\/([^/]+)$/);
+  if (connections) {
+    const [, direction, rawHandle] = connections;
+    const handle = yield* pathSegment(rawHandle);
     const a = yield* attempt(() =>
-      query(
-        env,
-        'SELECT id FROM users WHERE name=? OR handle=? LIMIT 1',
-        decodeURIComponent(match[2]),
-        decodeURIComponent(match[2]),
-      ).first<{ id: string }>(),
+      query(env, 'SELECT id FROM users WHERE name=? OR handle=? LIMIT 1', handle, handle).first<{
+        id: string;
+      }>(),
     );
     if (!a) return yield* new HttpError({ status: 404, message: 'Profile not found' });
     const [left, right] =
-      match[1] === 'followers' ? ['follower', 'followed'] : ['followed', 'follower'];
+      direction === 'followers' ? ['follower', 'followed'] : ['followed', 'follower'];
     return json({
       userList: (yield* attempt(() =>
         rows<AuthorRow>(

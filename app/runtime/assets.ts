@@ -46,8 +46,8 @@ export async function serveAssets(
     if (!['GET', 'HEAD'].includes(method)) fail(405, 'Method not allowed');
     if (!pathname.startsWith('/assets/') && !['/lotus.svg', '/vite.svg'].includes(pathname))
       url.pathname = '/index.html';
-    const response = await env.ASSETS.fetch(new Request(url, request)),
-      headers = new Headers(response.headers);
+    const response = await env.ASSETS.fetch(new Request(url, request));
+    const headers = new Headers(response.headers);
     headers.set(
       'content-security-policy',
       "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",

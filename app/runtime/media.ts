@@ -4,8 +4,8 @@ import { fail } from './http';
 export async function image(env: Env, file: File | string | null) {
   if (!file || typeof file === 'string' || file.size < 12 || file.size > 4 * 1024 * 1024)
     fail(400, 'Choose a PNG, JPEG, GIF or WebP under 4 MB');
-  const bytes = await file.arrayBuffer(),
-    signature = new Uint8Array(bytes);
+  const bytes = await file.arrayBuffer();
+  const signature = new Uint8Array(bytes);
   const signatureText = (i: number, j: number) => String.fromCharCode(...signature.slice(i, j));
   const type =
     signature[0] === 137 && signatureText(1, 4) === 'PNG'
