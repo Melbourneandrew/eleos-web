@@ -8,7 +8,7 @@
     </div>
   </b-row>
   <b-col v-if="timelineFetched" class="post-scroll">
-    <div v-for="(post, index) in timelinePosts" :key="index">
+    <div v-for="post in timelinePosts" :key="post._id">
       <b-row>
         <Post
           :post="post"
@@ -20,9 +20,13 @@
     </div>
   </b-col>
   <p v-if="loaded && timelinePosts.length === 0">No posts yet.</p>
+  <div v-if="loadFailed" role="status">
+    <p>The timeline could not be loaded.</p>
+    <b-button variant="outline-dark" @click="loadMorePosts">Try again</b-button>
+  </div>
   <b-button
     @click="loadMorePosts"
-    v-if="timelineFetched && !endReached && !showLoadingWheel"
+    v-if="timelineFetched && !endReached && !showLoadingWheel && !loadFailed"
     class="mt-1 mb-1"
     variant="outline-dark"
     >Load More Posts</b-button
@@ -44,8 +48,15 @@ const clientHandle = cookies.get('clientHandle');
 
 const archiveMode = import.meta.env.VITE_ARCHIVE === 'true';
 const showSignupLink = computed(() => cookies.get('clientHandle') == null);
-const { loaded, endReached, timelinePosts, timelineFetched, showLoadingWheel, loadMorePosts } =
-  useTimeline(import.meta.env.VITE_APP_URL, () => router.push({ path: '/login' }));
+const {
+  loaded,
+  loadFailed,
+  endReached,
+  timelinePosts,
+  timelineFetched,
+  showLoadingWheel,
+  loadMorePosts,
+} = useTimeline(import.meta.env.VITE_APP_URL, () => router.push({ path: '/login' }));
 </script>
 
 <style scoped>
